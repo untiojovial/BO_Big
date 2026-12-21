@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\sech}{sech}
+\DeclareMathOperator{\arcosh}{arcosh}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\om}{\omega}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\wm}{\omega_{\min}}
+\newcommand{\wref}{\omega_{*}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+\title{Can oscillatory rheometry distinguish a solid from a slow liquid?\\[2pt]
+\large Exact minimax ambiguity and a Chebyshev law for optimal frequencies}
+\author{[Author names and affiliations to be completed]}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A viscoelastic material is a solid if part of its stiffness survives forever. We ask how well this
+permanent fraction $\theta$ can be determined from storage and loss moduli at $n$ frequencies, for
+\emph{every} positive relaxation spectrum with rates in $\{0\}\cup[a,b]$. (i) Without noise the
+worst-case ambiguity is $\sech^2\bigl(\sum_j h(\om_j)\bigr)$ with an explicit $h$; a similar formula
+holds when the instantaneous modulus is unknown. (ii) With reading error $\eps$ the ambiguity is
+\emph{exactly} affine in $\eps$ up to a computable threshold. (iii) As $\eps\to0$ the optimal
+frequencies obey a closed-form law: $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$, the extrema of the
+Chebyshev polynomial $T_n$ with one endpoint removed, and the excess ambiguity is
+$nA^{1-1/n}(2^{n-1}B\eps)^{1/n}$ with explicit $A,B$. For three frequencies the gaps are in ratio
+$1:2$. (iv) The law is asymptotic. At $1\%$ error the ambiguity is governed by $\wm/a$, and even a
+dense sweep leaves $84\%$ ambiguity when $\wm=10a$; at $0.1\%$ error three well-placed frequencies come
+within $0.2$ percentage points of a dense sweep. Master curves of polyisoprene melts illustrate the limit.
+\end{abstract}
+
+\section{Problem}
+
+Let $\mu$ be a probability measure on $S=\{0\}\cup[a,b]$, $0<a<b$, and $G(t)=\int_S e^{-rt}\,d\mu(r)$ the
+normalised relaxation modulus. The quantity of interest is the permanent fraction
+$\theta(\mu)=\lim_{t\to\infty}G(t)=\mu(\{0\})$. A frequency $\om$ yields
+\[
+G'(\om)=\int_S K'_\om\,d\mu,\quad G''(\om)=\int_S K''_\om\,d\mu,\qquad
+K'_\om(r)=\frac{\om^2}{r^2+\om^2},\quad K''_\om(r)=\frac{\om r}{r^2+\om^2}.
+\]
+For $W=\{\om_1,\dots,\om_n\}$ let $M_W\mu\in\R^{2n}$ collect all readings, each observed with error at
+most $\eps$. The \emph{ambiguity} of the experiment is
+\begin{equation}\label{def}
+\Delta_\eps(W)=\sup\bigl\{\theta(\mu)-\theta(\nu):\ \|M_W(\mu-\nu)\|_\infty\le2\eps\bigr\},
+\end{equation}
+the largest difference in $\theta$ between two materials that can produce the same data.
+The lower rate $a$ is essential: as $a\to0$ a slow liquid imitates a solid and $\Delta_0(W)\to1$.
+
+\begin{theorem}[Duality; affine rules are optimal]\label{dual}
+Let $f=\mathbf 1_{\{0\}}$. For $\eps\ge0$,
+\[
+\Delta_\eps(W)=2\min_{c\in\R,\,g\in\R^{2n}}\bigl\{\|f-c-g\cdot K_W\|_{C(S)}+\eps\|g\|_1\bigr\}.
+\]
+The smallest worst-case error of any estimator of $\theta$, however complex, is $\Delta_\eps(W)/2$, and
+the affine rule $\hat\theta=c+g\cdot y$ built from a minimiser attains it.
+\end{theorem}
+\begin{proof}
+Differences $\mu-\nu$ are exactly the signed measures in $\Sigma=\{\sigma:\sigma(S)=0,\|\sigma\|\le2\}$ (add
+equal mass at $b$ to both parts if needed). $\Sigma$ is weak-$*$ compact and convex, and
+$L(\sigma,g)=\int(f-g\cdot K_W)\,d\sigma+2\eps\|g\|_1$ is continuous and linear in $\sigma$, convex in $g$. By Sion's
+theorem $\sup_\sigma\inf_gL=\inf_g\sup_\sigma L$. The left side is \eqref{def}, since $\inf_gL=-\infty$ unless
+$\|M_W\sigma\|_\infty\le2\eps$; the right side follows from $\sup_{\Sigma}\int\varphi\,d\sigma=2\min_c\|\varphi-c\|$. The
+minimum exists because $1,K'_{\om_j},K''_{\om_j}$ are linearly independent on $S$. If $(\mu,\nu)$ attains
+\eqref{def}, the data $y=\tfrac12M_W(\mu+\nu)$ are admissible for both, so every estimator errs by at least
+$\Delta_\eps/2$ on one of them. The affine rule errs by at most $\|f-c-g\cdot K_W\|+\eps\|g\|_1=\Delta_\eps/2$.
+\end{proof}
+
+\paragraph{Unknown instantaneous modulus.}
+In practice $G(0)$ is rarely known. Fix a reference frequency $\wref\notin W$, let $\mu$ be any positive
+finite measure, and measure stiffness in units of $G'(\wref)$, i.e.\ impose $G'(\wref)=1$. Denote by
+$\Delta^{\rm u}_\eps(W;\wref)$ the supremum \eqref{def} over such measures with readings on $W$ and $G''(\wref)$.
+The substitution $d\tilde\mu=K'_{\wref}d\mu$ turns $\tilde\mu$ into a probability measure with
+$\tilde\mu(\{0\})=\mu(\{0\})$ and kernels $K/K'_{\wref}$, so Theorem~\ref{dual} applies unchanged.
+
+\section{Noise-free ambiguity}
+
+Define, for $0<\om\le\infty$,
+\begin{equation}\label{h}
+h(\om)=\arcosh\frac{a\sqrt{b^2+\om^2}+b\sqrt{a^2+\om^2}}{(b-a)\,\om},\qquad
+h(\infty)=\arcosh\frac{a+b}{b-a}.
+\end{equation}
+This is the Green's function of $\overline{\mathbb C}\setminus[a,b]$ evaluated at the pair $(0,i\om)$.
+
+\begin{theorem}[Closed form]\label{closed}
+For distinct frequencies,
+\[
+\Delta_0(W)=\sech^2\Bigl(\sum_{j=1}^nh(\om_j)\Bigr),\qquad
+\Delta^{\rm u}_0(W;\wref)=\sech^2\Bigl(\sum_{j=1}^nh(\om_j)+\tfrac12h(\infty)\Bigr).
+\]
+\end{theorem}
+\begin{proof}
+The span of $1,K'_{\om_j},K''_{\om_j}$ is $V=\{p/\prod_j(r^2+\om_j^2):\deg p\le N\}$ with $N=2n$. In the
+uncalibrated case the span of $1$, $r/\wref$ and $K_{\om_j}/K'_{\wref}$ is the same space with $N=2n+1$, that
+is, with an additional pole at infinity.
+
+\emph{Chebyshev function.} Put $s(r)=\sqrt{(r-a)/(r-b)}$ with $\Re s>0$ off $[a,b]$; $[a,b]$ corresponds to
+the imaginary axis. Let $s_1,\dots,s_N$ be the images of the poles, a set closed under conjugation, and
+\[
+B(s)=\prod_{k=1}^N\frac{s+s_k}{s-s_k},\qquad T=\tfrac12\bigl(B+B^{-1}\bigr).
+\]
+Since $B(-s)=1/B(s)$, $T$ is even in $s$, hence rational in $r$ with simple poles at the prescribed points:
+$T\in V$. On the imaginary axis $|B|=1$, and each factor winds once around the circle; by symmetry the
+phase of $B(it)$ is monotone on $(0,\infty)$ with total change $N\pi$. So $T$ takes the values $\pm1$
+alternately at $N+1$ points of $[a,b]$, including $a$ and $b$, and $|T|\le1$ there.
+
+\emph{Growth.} If $R\in V$, $|R|\le1$ on $[a,b]$ and $|R(0)|>|T(0)|$, let $\lambda=T(0)/R(0)$. Then
+$T-\lambda R$ changes sign $N$ times in $(a,b)$ and vanishes at $0$: its numerator, of degree at most $N$, has
+$N+1$ zeros, so $T\equiv\lambda R$ with $|\lambda|<1$, impossible. Hence $\max|R(0)|=|T(0)|=:M$.
+
+\emph{Value of $M$.} With $s_0=s(0)=\sqrt{a/b}$ and $g_k=\log|(s_0+s_k)/(s_0-s_k)|$ we have $M=\cosh\sum_kg_k$ and
+\[
+\cosh g_k=\frac{s_0^2+|s_k|^2}{|s_0^2-s_k^2|}.
+\]
+For $s_k=s(\pm i\om)$, $|s_k|^2=\sqrt{(a^2+\om^2)/(b^2+\om^2)}$ and $|s_0^2-s_k^2|=\om(b-a)/(b\sqrt{b^2+\om^2})$, so
+$g_k=h(\om)$; for the pole at infinity $s_k=1$ and $g_k=h(\infty)$. Thus $M=\cosh2H$ with $H$ the argument of
+$\sech^2$ in the statement.
+
+\emph{Distance.} If $\|f-R\|_{C(S)}=E$ then $1-E\le R(0)\le EM$, so $E\ge1/(1+M)$, with equality for
+$R=\pm ET$. By Theorem~\ref{dual}, $\Delta_0=2E=2/(1+\cosh2H)=\sech^2H$.
+\end{proof}
+
+The indistinguishable pair is explicit. Let $x_0=0<x_1=a<\dots<x_{N+1}=b$ be $0$ and the alternation points,
+$q=\prod_j(r^2+\om_j^2)$ and $\sigma_i\propto q(x_i)/\prod_{k\ne i}(x_i-x_k)$ with $\sum|\sigma_i|=2$. The measure
+$\sigma=\sum\sigma_i\delta_{x_i}$ annihilates $V$ and alternates in sign: its positive part is a solid with
+permanent fraction $\Delta_0$, its negative part a liquid. For $a=\tfrac1{10}$, $b=10$, $W=\{1,2\}$, rounding the
+nodes to $\{0,\tfrac1{10},\tfrac{411}{1000},\tfrac{1313}{1000},\tfrac{959}{250},10\}$ gives two materials with rational
+weights whose four readings coincide \emph{exactly}, one keeping $53.607\%$ of its stiffness and the other none.
+
+\begin{corollary}[What frequencies buy]\label{cor}
+(a) $h$ is strictly decreasing, so on $[\wm,\om_{\max}]$ the noise-free infimum over $n$-point designs is
+$d_n=\sech^2(n\,h(\wm))$, approached only when all frequencies merge at $\wm$.
+(b) For $b=\infty$ (rates in $\{0\}\cup[a,\infty]$, Theorem~\ref{closed} in the limit), $\cosh h(\om)=\alpha+\sqrt{1+\alpha^2}$ with $\alpha=a/\om$, and $h(\om)^2\le2\alpha+\alpha^2$,
+$h(\om)\sim\sqrt{2a/\om}$ as $a\to0$. Reaching ambiguity $\eta$ with $n$ merged frequencies thus requires
+$\wm\lesssim2an^2/\arcosh^2(\eta^{-1/2})$: the time scale resolved grows as $n^2$.
+(c) An infinite logarithmic sweep $\om_j=\wm\rho^{\,j-1}$ upwards from $\wm$ satisfies, for $b=\infty$,
+\[
+\Delta_0\ \ge\ \sech^2\!\left(\frac{\sqrt{2\alpha+\alpha^2}}{1-\rho^{-1/2}}\right),\qquad \alpha=a/\wm .
+\]
+\end{corollary}
+\begin{proof}
+(a) $\sqrt{b^2+\om^2}/\om$ and $\sqrt{a^2+\om^2}/\om$ decrease. (b) Let $b\to\infty$ in \eqref{h} and use
+$h^2/2\le\cosh h-1\le\alpha+\alpha^2/2$. (c) Sum (b): $h(\om_j)\le\rho^{-(j-1)/2}\sqrt{2\alpha+\alpha^2}$.
+\end{proof}
+Ten points per decade give $1/(1-\rho^{-1/2})=9.2$: with no noise at all, extending such a sweep upwards
+for ever is worth at most $9.2$ readings at $\wm$.
+
+\section{Exact effect of noise}
+
+Let $c,g$ be the coefficients of the extremal function, $f-c-g\cdot K_W=E\,\sgn(\sigma_i)$ at $x_i$. The solution
+$d\in\R^{N+2}$ of
+\begin{equation}\label{sys}
+\textstyle\sum_id_i=0,\quad\sum_i\sgn(\sigma_i)d_i=0,\quad\sum_id_iK_W(x_i)=2\sgn(g)
+\end{equation}
+is unique, because $\sigma$ spans the kernel of the first and third groups of equations and
+$\sum\sgn(\sigma_i)\sigma_i=2\neq0$.
+
+\begin{theorem}[Exact small-noise formula]\label{noise}
+Let $\eps^*(W)=\min\{-\sigma_i/d_i:\sigma_id_i<0\}$. Then
+$\Delta_\eps(W)\le\Delta_0(W)+2\eps\|g\|_1$ for all $\eps$, with equality for $0\le\eps\le\eps^*(W)$.
+\end{theorem}
+\begin{proof}
+The bound is Theorem~\ref{dual} with the noise-free $(c,g)$. For $\eps\le\eps^*$ the measure
+$\sigma_\eps=\sum(\sigma_i+\eps d_i)\delta_{x_i}$ keeps the signs of $\sigma$, so $\|\sigma_\eps\|=2$, $\sigma_\eps(S)=0$ and
+$M_W\sigma_\eps=2\eps\sgn(g)$: it is admissible. Moreover
+$\theta(\sigma_\eps)=\int(f-c-g\cdot K_W)d\sigma_\eps+g\cdot M_W\sigma_\eps=2E+2\eps\|g\|_1$.
+\end{proof}
+The coefficients are residues of $T$, hence explicit. Writing $c+g\cdot K_W=c+\Re\sum_j\gamma_j\,i\om_j/(i\om_j+r)$, so
+$g'_j=\Re\gamma_j$, $g''_j=-\Im\gamma_j$, and $s_j=s(-i\om_j)$, $s'=ds/dr$, in the calibrated case
+\begin{equation}\label{gamma}
+\gamma_j=\frac{E}{i\om_j\,s'(-i\om_j)}\cdot\frac{4s_j\Re s_j}{s_j-\bar s_j}\prod_{k\ne j}
+\frac{(s_j+s_k)(s_j+\bar s_k)}{(s_j-s_k)(s_j-\bar s_k)} .
+\end{equation}
+
+\section{The optimal-frequency law}
+
+Frequencies want to merge at $\wm$ (Corollary~\ref{cor}a), but \eqref{gamma} then diverges. The balance is
+explicit. Write $\om_j=\wm+\delta_j$, $0\le\delta_1<\dots<\delta_n$, and
+$D(\delta)=\sum_j\prod_{k\ne j}|\delta_j-\delta_k|^{-1}$. With $s,s'$ evaluated at $-i\wm$ let
+\[
+A=2d_n\tanh(nh(\wm))\,|h'(\wm)|,\quad
+\Gamma=\frac{d_n}{2i\wm s'}\Bigl(\frac{2s\Re s}{i\Im s}\Bigr)^{n}(-is')^{1-n},\quad
+B=2|\Re\Gamma|+2|\Im\Gamma|.
+\]
+
+\begin{lemma}\label{lemma}
+For $A,B>0$ the function $F(\delta)=A\sum_j\delta_j+B\,D(\delta)$ on $0\le\delta_1<\dots<\delta_n$ has the unique
+minimiser
+\[
+\delta_j=s_*\Bigl(1-\cos\frac{(j-1)\pi}n\Bigr)=2s_*\sin^2\frac{(j-1)\pi}{2n},\qquad
+s_*=\Bigl(\frac{2^{n-1}B}A\Bigr)^{1/n},
+\]
+and $\min F=nA\,s_*$. At the minimiser the weights $\prod_{k\ne j}|\delta_j-\delta_k|^{-1}/D(\delta)$ equal $\frac1n$ for $j=1$ and
+$\frac2n\cos^2\frac{(j-1)\pi}{2n}$ for $j\ge2$.
+\end{lemma}
+\begin{proof}
+$D$ is translation invariant, so $\delta_1=0$. In terms of the gaps, each term of $D$ is a product of
+reciprocals of positive linear forms that together determine all gaps, hence strictly log-convex;
+$F$ is strictly convex and tends to infinity at the boundary and at infinity. It suffices to find a critical point.
+
+Let $P$ be the polynomial of degree $n-1$ with alternating values $P(\delta_j)=(-1)^{j-1}$ and
+$\Omega(x)=\prod_k(x-\delta_k)$. Then $D$ is the absolute value of the leading coefficient of $P$ (a divided difference).
+Moving node $\delta_j$ with its value fixed changes that coefficient at the rate $-P'(\delta_j)/\Omega'(\delta_j)$. So criticality
+means that $P'(\delta_j)/\Omega'(\delta_j)$ is the same for $j=2,\dots,n$ and of the right size.
+
+Use the variable $y=1-x/s$ and $y_j=\cos(j\pi/n)$, $j=0,\dots,n-1$: the zeros of $(y-1)U_{n-1}(y)$. The polynomial
+$P=T_n-(y-1)U_{n-1}=U_{n-1}-U_{n-2}$ (Chebyshev, third kind) has degree $n-1$, leading coefficient $2^{n-1}$ and
+$P(y_j)=T_n(y_j)=(-1)^j$. Since $T_n'=nU_{n-1}$ vanishes at $y_1,\dots,y_{n-1}$,
+\[
+P'(y_j)=-(y_j-1)U_{n-1}'(y_j)=-2^{n-1}\,\Omega'(y_j)\qquad(1\le j\le n-1),
+\]
+where $\Omega=2^{1-n}(y-1)U_{n-1}$: the ratio is constant. For this pattern $D=2^{n-1}s^{1-n}$ and
+$\sum\delta_j=(n-1)s$, because $\sum_{j=0}^{n-1}\cos(j\pi/n)=1$. Minimising $A(n-1)s+B\,2^{n-1}s^{1-n}$ over $s$ gives $s_*$
+and $\min F=nAs_*$; at $s=s_*$ the common ratio has the required size. The weights follow from
+$U_{n-1}'(y_j)=(-1)^{j+1}n/\sin^2(j\pi/n)$ and $U_{n-1}(1)=n$.
+\end{proof}
+
+\begin{theorem}[Optimal frequencies at small noise]\label{law}
+Fix $n\ge2$, $0<a<b$ and a band $[\wm,\om_{\max}]$ with $\om_{\max}>\wm$. As $\eps\to0$,
+\[
+\min_{W\subset[\wm,\om_{\max}],\,|W|=n}\Delta_\eps(W)=d_n+n\,A^{1-\frac1n}\bigl(2^{n-1}B\,\eps\bigr)^{\frac1n}(1+o(1)),
+\]
+and every family of optimal designs satisfies
+\[
+\om_j=\wm+2s_\eps\sin^2\frac{(j-1)\pi}{2n}+o(\eps^{1/n}),\qquad s_\eps=\Bigl(\frac{2^{n-1}B\,\eps}A\Bigr)^{1/n}.
+\]
+The relative pattern does not depend on $a$, $b$, $\wm$ or $\om_{\max}$.
+\end{theorem}
+\begin{proof}
+\emph{Uniform estimates near $\wm$.} By \eqref{gamma}, $\gamma_j\prod_{k\ne j}(\om_j-\om_k)$ extends continuously to
+merged frequencies with limit $\Gamma\ne0$; hence $2\|g\|_1=(B+o(1))D(\delta)$ uniformly as $\delta_n\to0$. Replace in \eqref{sys}
+the rows $K_{\om_j}$ by their divided differences in $\om$. The new matrix extends continuously to merged frequencies
+and stays invertible there, since the limit space $\{p/(r^2+\wm^2)^n\}$ is still a Haar space and the alternation points
+depend continuously on the poles. The right-hand sides become divided differences of $\pm2$, bounded by $2D(\delta)$
+when $\delta_n\le1$. So $|d|\le C\,D(\delta)$, and since $\min|\sigma_i|$ stays positive, $\eps^*(W)\ge c_0/D(\delta)$.
+
+\emph{Upper bound.} For the stated pattern $\eps D(\delta)=O(\eps^{1/n})\to0$, so Theorem~\ref{noise} is exact and
+$\Delta_\eps=\Delta_0+2\eps\|g\|_1=d_n+(1+o(1))\bigl(A\sum\delta_j+\eps B D(\delta)\bigr)$.
+
+\emph{Lower bound.} Let $W_\eps$ be optimal (it exists by compactness; designs with repeated frequencies have
+$\Delta_\eps\ge d_{n-1}>d_n$ and are excluded for small $\eps$). Since $h'<0$ on the band,
+$\Delta_\eps(W_\eps)\ge\Delta_0(W_\eps)\ge d_n+c\sum\delta_j$, so $\delta_n=O(\eps^{1/n})$ by the upper bound. If $\eps>c_0/D(\delta)$, monotonicity
+in the noise level gives $\Delta_\eps\ge\Delta_{c_0/D}=\Delta_0+2(c_0/D)\|g\|_1\ge d_n+c_0B(1+o(1))$, a contradiction. Hence
+$\eps\le\eps^*(W_\eps)$, Theorem~\ref{noise} applies, and $\Delta_\eps(W_\eps)-d_n\ge(1-o(1))\min(A\sum\delta_j+\eps BD(\delta))$.
+Lemma~\ref{lemma} gives the value; after rescaling by $\eps^{1/n}$, uniqueness and coercivity give the convergence of the
+minimisers.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule
+$n$ & gaps relative to the first & fraction of repetitions (Cor.~\ref{rep})\\
+\midrule
+2 & $1$ & $\tfrac12,\tfrac12$\\
+3 & $1,\ 2$ & $\tfrac13,\tfrac12,\tfrac16$\\
+4 & $1,\ 1{+}\sqrt2,\ 1{+}\sqrt2$ & $.250,\ .427,\ .250,\ .073$\\
+5 & $1,\ \varphi^2,\ 2\varphi,\ \varphi^2$ \quad($\varphi$ golden ratio) & $.200,\ .362,\ .262,\ .138,\ .038$\\
+6 & $1,\ 1{+}\sqrt3,\ 2{+}\sqrt3,\ 2{+}\sqrt3,\ 1{+}\sqrt3$ & $.167,\ .311,\ .250,\ .167,\ .083,\ .022$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{corollary}[Random errors and repetitions]\label{rep}
+Suppose each reading has independent errors of variance $\varsigma^2$ in both components, and $N$ readings are split in
+fractions $p_j$ among $n$ frequencies. For an affine rule, let the half-width be worst-case bias plus $z$
+standard errors. Minimising it over rules, frequencies and fractions leads to Theorem~\ref{law} with
+$\eps=z\varsigma/\sqrt N$ and $B=2|\Gamma|$: the frequencies follow the same pattern, and $p_j$ tends to the weights of
+Lemma~\ref{lemma}.
+\end{corollary}
+\begin{proof}
+The standard error is $\varsigma N^{-1/2}(\sum_j|\gamma_j|^2/p_j)^{1/2}\ge\varsigma N^{-1/2}\sum_j|\gamma_j|$, with equality iff
+$p_j\propto|\gamma_j|$. The remaining problem is Theorem~\ref{dual} with $\|g\|_1$ replaced by $\sum_j|\gamma_j|$, i.e.\ with
+the error of each complex reading measured in Euclidean norm, and the proofs above apply verbatim.
+\end{proof}
+
+\begin{remark}[Scope of the pattern]
+The same argument covers any fixed norm on each complex reading, and the uncalibrated problem with fixed
+$\wref>\wm$: there $d_n$ and $A$ use $H=nh(\wm)+\frac12h(\infty)$ and $\Gamma$ is multiplied by
+$\frac{s+1}{s-1}\cdot\frac{\wref^2}{\wref^2-\wm^2}$. It does \emph{not} cover errors pooled across frequencies: if the total
+Euclidean error is bounded and repetitions are equal, $D$ becomes $(\sum_j\prod_{k\ne j}|\delta_j-\delta_k|^{-2})^{1/2}$ and the
+three-frequency ratio is numerically $1.833$ instead of $2$.
+\end{remark}
+
+\section{Numerical evidence}
+
+\paragraph{Formulas.} For 200 random designs ($1\le n\le6$, half of them uncalibrated) the explicit primal measure and dual
+function were evaluated with 60 digits: the closed form matches the primal value to $4\cdot10^{-60}$ and the
+dual identities to $2\cdot10^{-35}$. In the 27 calibrated designs with $\eps^*>2\cdot10^{-4}$, Theorem~\ref{noise} at $0.9\,\eps^*$ lies inside
+independent linear-programming bounds of width below $7\cdot10^{-6}$. For $W=\{1,\frac32\}$, $a=\frac1{10}$, $b=10$,
+$\eps=10^{-3}$, exact rational arithmetic with Bernstein coefficients proves $\Delta_\eps\le0.5791277$; the formula gives $0.5791277$.
+
+\paragraph{Law.} Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
+$\eps<\eps^*$ checked at every optimum) with the pattern. For $n=3$, $a=0.1\wm$, $b=100a$ the gap ratio is $2.386$, $2.076$, $2.016$,
+$2.0034$ at $\eps=10^{-6},10^{-8},10^{-10},10^{-12}$; the deviation behaves as $34.3\,\eps^{1/3}$. The convergence is slow, and
+slower for larger $n$.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig1_law}
+\caption{(a) The optimal pattern: extrema of $T_n$ mapped to $[0,1]$, last one omitted. (b) Largest relative deviation
+between the gap ratios of the true optimum and the pattern ($a=0.1$, $b=10$, $\wm=1$). Real rheometers work far to the right of
+the asymptotic regime.}\label{f1}\end{figure}
+
+\paragraph{Realistic errors.} Figures~\ref{f2} and \ref{f3} use two-sided linear-programming bounds that agree to $2\cdot10^{-4}$ or
+better. At $1\%$ error, no choice of frequencies matters much: with $\wm=10a$ a dense sweep leaves $83.6\%$ ambiguity, a
+three-point logarithmic sweep $84.1\%$. Certifying $\theta$ to within $10\%$ requires $\wm\approx1.2a$ at $1\%$ error and
+$\wm\approx2.5a$ at $0.1\%$. Design matters from about $0.1\%$ downwards: three frequencies then give $70.8\%$ (logarithmic sweep over
+two decades), $58.9\%$ (closed-form law) and $55.7\%$ (numerical optimum), against $55.6\%$ for a dense sweep.
+
+\begin{figure}[t]\centering\includegraphics[width=.62\textwidth]{fig2_limits}
+\caption{Ambiguity left by a dense sweep (59 frequencies in $[\wm,10^3\wm]$).}\label{f2}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig3_designs}
+\caption{Ambiguity of $n$-point designs, $a=0.1$, $b=100$, $\wm=1$.}\label{f3}\end{figure}
+
+\paragraph{Polyisoprene melts.} We use published master curves of nearly monodisperse linear polyisoprene \cite{auhl}, as
+distributed with RepTate \cite{reptate}. They reach the terminal regime, so the truth is known: $\theta=0$. We hide all
+frequencies below a cut-off and compute the range of $\theta$ over all positive spectra with rates $\ge a$, plus a
+Newtonian term, that fit the remaining data. Here $a$ is one tenth of the terminal rate and the tolerance is
+$1.2$ times the best attainable misfit ($2.7$--$4.3\%$ of $|G^*|$ for the three longest chains). The range always
+contains $0$. For the 483k melt its upper end is $47$\,Pa with all the data, but once the
+lowest frequency exceeds about $60$ times the terminal rate, more than $80\%$ of the measured $G'$ could be permanent
+(Figure~\ref{f4}): the entangled melt cannot be told from a rubber, by any method that uses only positivity and $a$.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig4_real}
+\caption{Real melts with low frequencies hidden. (a) Largest permanent modulus compatible with the remaining data, 483k melt.
+(b) The same relative to $G'$ at the lowest frequency kept.}\label{f4}\end{figure}
+
+\section{Relation to earlier work}
+
+Bounding a viscoelastic modulus at unmeasured frequencies from discrete data is not new: Eyre, Milton and
+Lakes \cite{eml} do it with Stieltjes-function bounds, following \cite{mem}; Grabovsky \cite{grab} gives certified reconstructions, and
+\cite{gh} worst-case power laws for continuation. Those works bound the unknown \emph{given data}; here the worst case over materials is
+computed \emph{before} measuring and then optimised over frequencies. The Chebyshev functions with prescribed poles behind
+Theorem~\ref{closed} are classical \cite{bez} and were used for composites in \cite{mmp}; optimality of affine rules is standard in optimal
+recovery \cite{donoho,ef}; Chebyshev points appear as optimal designs for polynomial extrapolation in Hoel and Levine
+\cite{hl}, where the response is polynomial in the design variable, whereas here the frequencies are the \emph{poles}. Frequency-range
+selection for rheological model fitting is studied in \cite{wang}. We have not found Theorems \ref{noise} and \ref{law}, or the
+uncalibrated formula, in the literature we searched; a systematic priority search is still needed.
+
+\section{Limitations}
+
+The rate $a$ must be justified physically; without it nothing can be certified. The analysis is worst-case: smoothness or a parametric
+model reduces the ambiguity, at the price of an assumption that the data cannot test. The law is asymptotic and should not be used as
+a recipe at $1\%$ error, where the numerical optimum of \eqref{def} is cheap to compute. The melt example uses a value of $a$ taken from the
+complete curves, relies on time--temperature superposition, and evaluates the range on a grid of 20 rates per decade. A
+prospective experiment on a cross-linked network and a melt of similar plateau modulus is the natural next test.
+
+\begin{thebibliography}{99}\small
+\bibitem{auhl} D. Auhl, J. Ram\'irez, A. E. Likhtman, P. Chambon, C. Fernyhough, Linear and nonlinear shear flow behavior of monodisperse polyisoprene melts with a large range of molecular weights, \emph{J. Rheol.} 52 (2008) 801--835.
+\bibitem{bez} P. Borwein, T. Erd\'elyi, J. Zhang, Chebyshev polynomials and Markov--Bernstein type inequalities for rational spaces, \emph{J. London Math. Soc.} 50 (1994) 501--519.
+\bibitem{reptate} V. A. H. Boudara, D. J. Read, J. Ram\'irez, RepTate rheology software: toolkit for the analysis of theories and experiments, \emph{J. Rheol.} 64 (2020) 709--722.
+\bibitem{donoho} D. L. Donoho, Statistical estimation and optimal recovery, \emph{Ann. Statist.} 22 (1994) 238--270.
+\bibitem{ef} M. Ettehad, S. Foucart, Instances of computational optimal recovery: dealing with observation errors, arXiv:2004.00192.
+\bibitem{eml} D. Eyre, G. W. Milton, R. S. Lakes, Bounds for interpolating complex effective moduli of viscoelastic materials from measured data, \emph{Rheol. Acta} 41 (2002) 461--470.
+\bibitem{grab} Y. Grabovsky, Reconstructing Stieltjes functions from their approximate values: a search for a needle in a haystack, \emph{SIAM J. Appl. Math.} 82 (2022) 1135--1166.
+\bibitem{gh} Y. Grabovsky, N. Hovsepyan, Explicit power laws in analytic continuation problems via reproducing kernel Hilbert spaces, \emph{Inverse Problems} 36 (2020) 035001.
+\bibitem{hl} P. G. Hoel, A. Levine, Optimal spacing and weighting in polynomial prediction, \emph{Ann. Math. Statist.} 35 (1964) 1553--1560.
+\bibitem{mmp} O. Mattei, G. W. Milton, M. Putinar, An extremal problem arising in the dynamics of two-phase materials that directly reveals information about the internal geometry, \emph{Comm. Pure Appl. Math.}; arXiv:2007.13964.
+\bibitem{mem} G. W. Milton, D. J. Eyre, J. V. Mantese, Finite frequency range Kramers--Kronig relations: bounds on the dispersion, \emph{Phys. Rev. Lett.} 79 (1997) 3062--3065.
+\bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} (2024), 109817.
+\end{thebibliography}
+\end{document}
