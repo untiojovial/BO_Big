@@ -2,7 +2,9 @@
 
 The full master curves reach the terminal regime, so the truth is known: theta = 0.
 We hide every frequency below w_c and ask what the remaining data can certify about
-the equilibrium modulus, for all positive relaxation spectra with rates >= a.
+the equilibrium modulus, for all positive relaxation spectra. The largest compatible
+theta does not need a lower rate a: slow modes are allowed down to 1e-3 of the terminal
+rate, and lowering that limit further changes nothing (checked with "a_check").
 Usage: python e6_real_polyisoprene.py <folder PI_LINEAR of the RepTate wheel>
 """
 import json, sys, pathlib
@@ -43,13 +45,14 @@ def job(path):
     w, y = d[:, 0], np.r_[d[:, 1], d[:, 2]] / scale
     n = len(w); mag = np.tile(np.hypot(y[:n], y[n:]), 2)
     tau = (y[0] / (w[0] * y[n]))                 # terminal time estimate G'/(w G'') at the lowest w
-    a = 0.1 / tau                                # slowest admissible rate: 10x slower than terminal
+    a = 1e-3 / tau                               # numerical floor for slow modes, not an assumption
     e0 = noise_level(w, y, mag, a); eps = 1.2 * e0
     out = {"file": pathlib.Path(path).name, "n": n, "w": [w[0], w[-1]], "tau_terminal": tau, "a": a, "consistency_error": e0, "eps": eps, "scale_Pa": scale, "cuts": []}
     for lw in np.arange(np.log10(w[0]), min(np.log10(w[-1]) - 1, np.log10(w[0]) + 8), 0.5):
         k = np.flatnonzero(w >= 10 ** lw * .999); idx = np.r_[k, n + k]
         lo, hi = interval(w[k], y[idx], mag[idx], a, eps)
-        out["cuts"].append({"w_min": w[k[0]], "points": len(k), "G1_at_wmin": y[k[0]] * scale, "theta_lo": None if lo is None else lo * scale, "theta_hi": None if hi is None else hi * scale})
+        hi2 = interval(w[k], y[idx], mag[idx], a / 100, eps)[1] if len(out["cuts"]) % 4 == 0 else None
+        out["cuts"].append({"w_min": w[k[0]], "points": len(k), "G1_at_wmin": y[k[0]] * scale, "theta_lo": None if lo is None else lo * scale, "theta_hi": None if hi is None else hi * scale, "a_check": None if not (hi and hi2) else hi2 / hi})
     return out
 
 if __name__ == "__main__":
@@ -58,6 +61,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(4) as ex:
         res = list(ex.map(job, map(str, files)))
     (ROOT / "results/e6_real_polyisoprene.json").write_text(json.dumps(res, indent=1))
+    print("a_check range", *(f([c["a_check"] for r in res for c in r["cuts"] if c["a_check"]]) for f in (min, max)))
     for r in res:
         print(r["file"], "tau", f"{r['tau_terminal']:.3g}", "a", f"{r['a']:.3g}", "consistency", round(r["consistency_error"], 4), "eps", round(r["eps"], 4))
         for c in r["cuts"]:

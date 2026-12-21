@@ -1,0 +1,10 @@
+name = "RheoOED"
+defaultTargets = ["RheoOED"]
+
+[[lean_lib]]
+name = "RheoOED"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.20.0"

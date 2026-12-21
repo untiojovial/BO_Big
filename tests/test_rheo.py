@@ -86,3 +86,17 @@ def test_rational_certificates():
     up = certify_upper([1, 2], F(1, 10), 10, 0, r(e.c), [r(v) for v in e.g], r(e.E) + F(1, 10**7))
     assert A[F(0)] < up < A[F(0)] + F(1, 10**5)
     assert certify_upper([1, 2], F(1, 10), 10, 0, r(e.c), [r(v) for v in e.g], r(e.E) - F(1, 1000)) is None
+
+@pytest.mark.parametrize("n", [3, 4, 5])
+def test_equal_gaps_lose_little(n):
+    eps = mpf(10) ** -30; a, b = mpf(".1"), 10
+    d, A, B = constants(n, 1, a, b)
+    s = (mpf(2) ** n * B * eps / (A * mp.factorial(n))) ** (mpf(1) / n)
+    e = Extremal([1 + j * s for j in range(n)], a, b)
+    ratio = (e.delta(eps) - d) / (optimal_value(n, 1, a, b, eps) - d)
+    assert e.eps_star() > eps and abs(ratio - mpf(n) / 2 * (2 / mp.factorial(n)) ** (mpf(1) / n)) < 1e-4
+
+def test_published_example():
+    A, B = two_materials([1, 2], [F(1, 10), F(2, 5), F(3, 2), F(4), F(10)])
+    assert A[F(0)] == F(2574, 4831)
+    assert readings(A, [F(1), F(2)]) == readings(B, [F(1), F(2)]) == [F(4019, 4831), F(710, 4831), F(8539, 9662), F(1127, 9662)]

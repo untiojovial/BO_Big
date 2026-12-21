@@ -43,7 +43,9 @@ Chebyshev polynomial $T_n$ with one endpoint removed, and the excess ambiguity i
 $nA^{1-1/n}(2^{n-1}B\eps)^{1/n}$ with explicit $A,B$. For three frequencies the gaps are in ratio
 $1:2$. (iv) The law is asymptotic. At $1\%$ error the ambiguity is governed by $\wm/a$, and even a
 dense sweep leaves $84\%$ ambiguity when $\wm=10a$; at $0.1\%$ error three well-placed frequencies come
-within $0.2$ percentage points of a dense sweep. Master curves of polyisoprene melts illustrate the limit.
+within $0.2$ percentage points of a dense sweep. (v) If no lower rate can be justified, $\theta$ cannot be certified, but
+the stiffness $G(T)$ at a finite horizon can: at $1\%$ error, up to $T\approx2/\wm$. Sweeps of polyisoprene and
+poly(lactic acid) illustrate the limits.
 \end{abstract}
 
 \section{Problem}
@@ -139,9 +141,22 @@ $R=\pm ET$. By Theorem~\ref{dual}, $\Delta_0=2E=2/(1+\cosh2H)=\sech^2H$.
 The indistinguishable pair is explicit. Let $x_0=0<x_1=a<\dots<x_{N+1}=b$ be $0$ and the alternation points,
 $q=\prod_j(r^2+\om_j^2)$ and $\sigma_i\propto q(x_i)/\prod_{k\ne i}(x_i-x_k)$ with $\sum|\sigma_i|=2$. The measure
 $\sigma=\sum\sigma_i\delta_{x_i}$ annihilates $V$ and alternates in sign: its positive part is a solid with
-permanent fraction $\Delta_0$, its negative part a liquid. For $a=\tfrac1{10}$, $b=10$, $W=\{1,2\}$, rounding the
-nodes to $\{0,\tfrac1{10},\tfrac{411}{1000},\tfrac{1313}{1000},\tfrac{959}{250},10\}$ gives two materials with rational
-weights whose four readings coincide \emph{exactly}, one keeping $53.607\%$ of its stiffness and the other none.
+permanent fraction $\Delta_0$, its negative part a liquid. Any other nodes give an admissible, slightly suboptimal pair. With
+$a=\tfrac1{10}$, $b=10$, $W=\{1,2\}$ and nodes $0,\frac1{10},\frac25,\frac32,4,10$ one obtains the exact example
+
+\begin{center}\small
+\begin{tabular}{lcccccc}
+\toprule
+rate & $0$ & $1/10$ & $2/5$ & $3/2$ & $4$ & $10$\\
+\midrule
+solid & $\frac{2574}{4831}$ & & $\frac{4901}{14493}$ & & $\frac{1870}{14493}$ &\\[3pt]
+liquid & & $\frac{81002}{101451}$ & & $\frac{76050}{574889}$ & & $\frac{17069}{246381}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Both materials read $(G',G'')=(\frac{4019}{4831},\frac{710}{4831})$ at $\om=1$ and $(\frac{8539}{9662},\frac{1127}{9662})$ at $\om=2$;
+the first keeps $53.28\%$ of its stiffness and the second none. The optimum over all pairs is $53.61\%$.
 
 \begin{corollary}[What frequencies buy]\label{cor}
 (a) $h$ is strictly decreasing, so on $[\wm,\om_{\max}]$ the noise-free infimum over $n$-point designs is
@@ -196,7 +211,7 @@ $D(\delta)=\sum_j\prod_{k\ne j}|\delta_j-\delta_k|^{-1}$. With $s,s'$ evaluated 
 \[
 A=2d_n\tanh(nh(\wm))\,|h'(\wm)|,\quad
 \Gamma=\frac{d_n}{2i\wm s'}\Bigl(\frac{2s\Re s}{i\Im s}\Bigr)^{n}(-is')^{1-n},\quad
-B=2|\Re\Gamma|+2|\Im\Gamma|.
+B=2|\Re\Gamma|{+}2|\Im\Gamma|.
 \]
 
 \begin{lemma}\label{lemma}
@@ -276,6 +291,16 @@ $n$ & gaps relative to the first & fraction of repetitions (Cor.~\ref{rep})\\
 \end{tabular}
 \end{center}
 
+\begin{corollary}[Equal gaps are nearly as good]\label{equal}
+Among designs with equal gaps the best excess over $d_n$ is asymptotically
+$\frac n2\bigl(\frac2{n!}\bigr)^{1/n}$ times that of Theorem~\ref{law}: $1.040$, $1.075$, $1.102$ for $n=3,4,5$, and always below $e/2\approx1.36$.
+\end{corollary}
+\begin{proof}
+For gaps $s$, $\sum\delta_j=\frac{n(n-1)}2s$ and $D=s^{1-n}\sum_j\frac1{(j-1)!(n-j)!}=\frac{2^{n-1}}{(n-1)!}s^{1-n}$. Minimising over $s$ gives
+$\frac{n^2}2A\bigl(\frac{2^nB\eps}{n!A}\bigr)^{1/n}$; divide by $nA(2^{n-1}B\eps/A)^{1/n}$. The ratio is below $e/2$ because $n!>2(n/e)^n$ for $n\ge2$, and tends to $e/2$ by Stirling's formula.
+\end{proof}
+Clustering near $\wm$ is therefore what matters; the exact pattern is a refinement.
+
 \begin{corollary}[Random errors and repetitions]\label{rep}
 Suppose each reading has independent errors of variance $\varsigma^2$ in both components, and $N$ readings are split in
 fractions $p_j$ among $n$ frequencies. For an affine rule, let the half-width be worst-case bias plus $z$
@@ -297,13 +322,27 @@ Euclidean error is bounded and repetitions are equal, $D$ becomes $(\sum_j\prod_
 three-frequency ratio is numerically $1.833$ instead of $2$.
 \end{remark}
 
+\section{Without a lower rate: finite horizons}\label{hor}
+
+If $a$ cannot be justified, take rates in $[0,b]$. Then $\Delta_\eps(W)=1$ for every $\eps\ge0$: $h\to0$ as $a\to0$, and with $\eps>0$ a single slow mode already imitates a spring. A
+finite-time target remains meaningful. For $G(T)=\int e^{-rT}d\mu$, Theorem~\ref{dual} holds verbatim with the continuous function
+$f(r)=e^{-rT}$ on $[0,b]$. Numerically, for a dense sweep above $\wm$ and $b=300\,\wm$, the ambiguity of $G(T)$ stays below $10\%$ up to
+\[
+T\,\wm\approx0.64,\quad2.2,\quad5.3,\quad9.8\qquad\text{at }\eps=3\%,\ 1\%,\ 0.1\%,\ 0.01\%.
+\]
+A sweep sees only slightly beyond the inverse of its lowest frequency, and a tenfold better instrument extends the
+horizon by a factor of about $2$. The upper end of the compatible range of $\theta$ does not need $a$ either; only the claim that a
+material \emph{is} a solid does.
+
 \section{Numerical evidence}
 
 \paragraph{Formulas.} For 200 random designs ($1\le n\le6$, half of them uncalibrated) the explicit primal measure and dual
 function were evaluated with 60 digits: the closed form matches the primal value to $4\cdot10^{-60}$ and the
 dual identities to $2\cdot10^{-35}$. In the 27 calibrated designs with $\eps^*>2\cdot10^{-4}$, Theorem~\ref{noise} at $0.9\,\eps^*$ lies inside
 independent linear-programming bounds of width below $7\cdot10^{-6}$. For $W=\{1,\frac32\}$, $a=\frac1{10}$, $b=10$,
-$\eps=10^{-3}$, exact rational arithmetic with Bernstein coefficients proves $\Delta_\eps\le0.5791277$; the formula gives $0.5791277$.
+$\eps=10^{-3}$, exact rational arithmetic with Bernstein coefficients proves $\Delta_\eps\le0.5791277$; the formula gives $0.5791277$. A separately
+written program (rational primal and dual certificates) reproduces the values for $n=2,3$ to all digits printed. The exact example of Section~2, the resulting lower bound for every estimator, Lemma~\ref{lemma} for $n=3$ with uniqueness, and the
+Chebyshev identity behind it for every $n$ are checked in Lean~4 with Mathlib; the remaining proofs are not formalised.
 
 \paragraph{Law.} Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
 $\eps<\eps^*$ checked at every optimum) with the pattern. For $n=3$, $a=0.1\wm$, $b=100a$ the gap ratio is $2.386$, $2.076$, $2.016$,
@@ -328,12 +367,19 @@ two decades), $58.9\%$ (closed-form law) and $55.7\%$ (numerical optimum), again
 
 \paragraph{Polyisoprene melts.} We use published master curves of nearly monodisperse linear polyisoprene \cite{auhl}, as
 distributed with RepTate \cite{reptate}. They reach the terminal regime, so the truth is known: $\theta=0$. We hide all
-frequencies below a cut-off and compute the range of $\theta$ over all positive spectra with rates $\ge a$, plus a
-Newtonian term, that fit the remaining data. Here $a$ is one tenth of the terminal rate and the tolerance is
-$1.2$ times the best attainable misfit ($2.7$--$4.3\%$ of $|G^*|$ for the three longest chains). The range always
-contains $0$. For the 483k melt its upper end is $47$\,Pa with all the data, but once the
-lowest frequency exceeds about $60$ times the terminal rate, more than $80\%$ of the measured $G'$ could be permanent
-(Figure~\ref{f4}): the entangled melt cannot be told from a rubber, by any method that uses only positivity and $a$.
+frequencies below a cut-off and compute the largest $\theta$ over all positive spectra, plus a Newtonian term, that fit the
+remaining data within $1.2$ times the best attainable misfit ($2.7$--$4.3\%$ of $|G^*|$ for the three longest chains). Slow modes are allowed
+down to $10^{-3}$ of the terminal rate; lowering this floor a hundredfold changes the result by $0.1\%$ at most. For the 483k melt the
+largest compatible $\theta$ is $47$\,Pa with all the data, but once the lowest frequency exceeds about $60$ times the terminal
+rate, more than $80\%$ of the measured $G'$ could be permanent (Figure~\ref{f4}): the entangled melt cannot be told from a rubber by any
+method that uses only positivity.
+
+\paragraph{Poly(lactic acid) at fixed temperature.} The open data of \cite{pla} contain 13 isothermal sweeps of two commercial grades
+(110--180\,$^\circ$C, down to $0.1$--$1$ rad/s), so no superposition is involved. In 11 sweeps a positive spectrum fits within $0.3$--$2\%$, and
+the largest compatible $\theta$ is $18$--$48\%$ of the lowest measured $G'$ (tolerance $1.2$ times the misfit, at least $1\%$). For example, for
+grade 3D850 at 180\,$^\circ$C it is $93$\,Pa, although $G''/G'=14.5$ there. In the coldest sweep of each grade ($110$ and
+$130\,^\circ$C) no positive spectrum fits better than $16\%$ and $14\%$: the linear, stationary model is rejected. This is what a sample that
+changes during the test, for instance by crystallising, would produce; the data alone do not identify the cause.
 
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig4_real}
 \caption{Real melts with low frequencies hidden. (a) Largest permanent modulus compatible with the remaining data, 483k melt.
@@ -353,11 +399,12 @@ uncalibrated formula, in the literature we searched; a systematic priority searc
 
 \section{Limitations}
 
-The rate $a$ must be justified physically; without it nothing can be certified. The analysis is worst-case: smoothness or a parametric
-model reduces the ambiguity, at the price of an assumption that the data cannot test. The law is asymptotic and should not be used as
-a recipe at $1\%$ error, where the numerical optimum of \eqref{def} is cheap to compute. The melt example uses a value of $a$ taken from the
-complete curves, relies on time--temperature superposition, and evaluates the range on a grid of 20 rates per decade. A
-prospective experiment on a cross-linked network and a melt of similar plateau modulus is the natural next test.
+Certifying a solid requires a physically justified $a$; otherwise only finite horizons (Section~\ref{hor}) are meaningful. The model assumes a linear,
+stationary sample. The analysis is worst-case: smoothness or a parametric model reduces the ambiguity, at the price of an assumption that the data
+cannot test. The law is asymptotic, improves on equal gaps by a few per cent, and should not be used as a recipe at $1\%$ error, where the numerical
+optimum of \eqref{def} is cheap to compute. All frequencies are given the same cost, although low ones take longer. The ranges for real data are
+computed on a grid of 20 rates per decade, with a tolerance estimated from the same data. A prospective experiment on a cross-linked network and a melt of
+similar plateau modulus is the natural next test.
 
 \begin{thebibliography}{99}\small
 \bibitem{auhl} D. Auhl, J. Ram\'irez, A. E. Likhtman, P. Chambon, C. Fernyhough, Linear and nonlinear shear flow behavior of monodisperse polyisoprene melts with a large range of molecular weights, \emph{J. Rheol.} 52 (2008) 801--835.
@@ -371,6 +418,7 @@ prospective experiment on a cross-linked network and a melt of similar plateau m
 \bibitem{hl} P. G. Hoel, A. Levine, Optimal spacing and weighting in polynomial prediction, \emph{Ann. Math. Statist.} 35 (1964) 1553--1560.
 \bibitem{mmp} O. Mattei, G. W. Milton, M. Putinar, An extremal problem arising in the dynamics of two-phase materials that directly reveals information about the internal geometry, \emph{Comm. Pure Appl. Math.}; arXiv:2007.13964.
 \bibitem{mem} G. W. Milton, D. J. Eyre, J. V. Mantese, Finite frequency range Kramers--Kronig relations: bounds on the dispersion, \emph{Phys. Rev. Lett.} 79 (1997) 3062--3065.
-\bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} (2024), 109817.
+\bibitem{pla} P. Bacova, K. Peponaki, D. Vlassopoulos, Linear rheology measurements: dynamic strain sweep and dynamic frequency sweep of two commercial samples of poly(lactic acid), Zenodo (2025), record 17288444, CC-BY 4.0.
+\bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} 285 (2025) 109817.
 \end{thebibliography}
 \end{document}
