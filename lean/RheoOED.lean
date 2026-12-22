@@ -4,6 +4,7 @@ import RheoOED.Law
 import RheoOED.Richardson
 import RheoOED.Universality
 import RheoOED.RelaxationLaw
+import RheoOED.LimitUpper
 
 /-!
 # Machine-checked results of "Can oscillatory rheometry distinguish a solid from a slow liquid?"
