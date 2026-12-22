@@ -233,6 +233,46 @@ theorem all_designs (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentrates 
       have := min_le_right g ((1 - θ) * (noiseB c * (ρ₁ / 2)))
       nlinarith [mul_nonneg t1.le S0]
 
+/-- Two increasing designs with the same number of settings, one contained in the other, are equal. -/
+theorem eq_of_sorted {n : ℕ} {W W' : Fin n → ℝ} (h : StrictMono W) (h' : StrictMono W') (hs : ∀ i, ∃ j, W' j = W i) : W = W' := by
+  have im : univ.image W ⊆ univ.image W' := by
+    intro x hx
+    obtain ⟨i, -, hi⟩ := mem_image.mp hx
+    obtain ⟨j, hj⟩ := hs i
+    exact mem_image.mpr ⟨j, mem_univ j, hj.trans hi⟩
+  have c1 : (univ.image W).card = n := by rw [card_image_of_injective _ h.injective]; simp
+  have c2 : (univ.image W').card = n := by rw [card_image_of_injective _ h'.injective]; simp
+  have ie := eq_of_subset_of_card_le im (by rw [c1, c2])
+  have u1 := orderEmbOfFin_unique c2 (f := W) (fun i => ie ▸ mem_image_of_mem W (mem_univ i)) h
+  have u2 := orderEmbOfFin_unique c2 (f := W') (fun i => mem_image_of_mem W' (mem_univ i)) h'
+  exact u1.trans u2.symm
+
+/-- A design whose cost is almost minimal is close to the optimal pattern, at every scale. -/
+theorem cost_near {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (m : ℕ) {τ : ℝ} (hτ : 0 < τ) :
+    ∃ θ > 0, ∀ s ε, 0 < s → A * s ^ (m + 1) = 2 ^ m * B * ε → ∀ W' : Fin (m + 1) → ℝ, StrictMono W' → (∀ i, 0 ≤ W' i) →
+      patternCost A (B * ε) W' ≤ (m + 1) * A * s * (1 + θ) →
+      ∀ i : Fin (m + 1), |W' i - s * (1 - Real.cos (i * Real.pi / (m + 1)))| < τ * s := by
+  have mm : ((m + 1 : ℕ) : ℝ) = m + 1 := by push_cast; ring
+  set β := A / (2 ^ m * B) with hβ
+  have hAB : A * 1 ^ (m + 1) = 2 ^ (m + 1 - 1) * (B * β) := by
+    rw [one_pow, mul_one, hβ, Nat.add_sub_cancel]; field_simp; ring
+  obtain ⟨θ, θ0, st⟩ := pattern_stable (Nat.succ_pos m) hA hAB hτ
+  refine ⟨θ, θ0, fun s ε s0 sp W' w1 w2 pc i => ?_⟩
+  have sc2 : patternCost A (B * ε) W' = s * patternCost A (B * β) fun i => s⁻¹ * W' i := by
+    unfold patternCost
+    have e1 : β * s ^ (m + 1) = ε := by rw [hβ, div_mul_eq_mul_div, sp]; field_simp
+    simp only [nodeWeight_smul (inv_pos.mpr s0), ← mul_sum, Nat.add_sub_cancel]
+    rw [← e1, inv_pow, inv_inv, pow_succ]; field_simp; ring
+  have := st (fun i => s⁻¹ * W' i) (fun a b hab => mul_lt_mul_of_pos_left (w1 hab) (inv_pos.mpr s0))
+    (fun i => mul_nonneg (inv_pos.mpr s0).le (w2 i)) (by
+      rw [mm]; rw [sc2] at pc
+      exact le_of_mul_le_mul_left (pc.trans (le_of_eq (by ring))) s0) i
+  rw [mm] at this
+  have e2 : W' i - s * (1 - Real.cos (i * Real.pi / (m + 1))) =
+      s * (s⁻¹ * W' i - (1 - Real.cos (i * Real.pi / (m + 1)))) := by field_simp
+  rw [e2, abs_mul, abs_of_pos s0, mul_comm]
+  exact mul_lt_mul_of_pos_right this s0
+
 /-- **Universal law, value.** With `n = m+1` settings, the least ambiguity is `2E + n A s (1+o(1))`,
 `s = (2ⁿ⁻¹ B ε / A)^{1/n}`, and the Chebyshev pattern attains it. -/
 theorem universal_value (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentrates η E f k m) (hA : 0 < slopeA k c r σ)
@@ -304,11 +344,7 @@ theorem universal_design (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentr
   have mm : ((m + 1 : ℕ) : ℝ) = m + 1 := by push_cast; ring
   set A := slopeA k c r σ with hAA
   set B := noiseB c with hBB
-  set β := A / (2 ^ m * B) with hβ
-  have β0 : 0 < β := by positivity
-  have hAB : A * 1 ^ (m + 1) = 2 ^ (m + 1 - 1) * (B * β) := by
-    rw [one_pow, mul_one, hβ, Nat.add_sub_cancel]; field_simp; ring
-  obtain ⟨θ, θ0, st⟩ := pattern_stable (Nat.succ_pos m) hA hAB (τ := min τ 1) (lt_min hτ one_pos)
+  obtain ⟨θ, θ0, st⟩ := cost_near hA hB m (τ := min τ 1) (lt_min hτ one_pos)
   -- share of the tolerance
   set ϑ := min (θ / 4) (1 / 4) with hϑ
   have ϑ0 : 0 < ϑ := by positivity
@@ -334,24 +370,7 @@ theorem universal_design (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentr
       refine le_of_mul_le_mul_left ?_ t1
       have := mul_le_mul_of_nonneg_left share M0.le
       linarith
-    -- rescale
-    have sc2 : patternCost A (B * ε) W' = s * patternCost A (B * β) fun i => s⁻¹ * W' i := by
-      unfold patternCost
-      have e1 : β * s ^ (m + 1) = ε := by rw [hβ, div_mul_eq_mul_div, sp]; field_simp
-      simp only [nodeWeight_smul (inv_pos.mpr s0), ← mul_sum, Nat.add_sub_cancel]
-      rw [← e1, inv_pow, inv_inv, pow_succ]; field_simp; ring
-    have near := st (fun i => s⁻¹ * W' i) (fun a b hab => mul_lt_mul_of_pos_left (w1 hab) (inv_pos.mpr s0))
-      (fun i => mul_nonneg (inv_pos.mpr s0).le (w2 i)) (by
-        rw [mm]; rw [sc2] at pc
-        exact le_of_mul_le_mul_left (pc.trans (le_of_eq (by ring))) s0)
-    have near' : ∀ i : Fin (m + 1), |W' i - s * (1 - Real.cos (i * Real.pi / (m + 1)))| < min τ 1 * s := by
-      intro i
-      have := near i
-      rw [mm] at this
-      have e2 : W' i - s * (1 - Real.cos (i * Real.pi / (m + 1))) =
-          s * (s⁻¹ * W' i - (1 - Real.cos (i * Real.pi / (m + 1)))) := by field_simp
-      rw [e2, abs_mul, abs_of_pos s0, mul_comm]
-      exact mul_lt_mul_of_pos_right this s0
+    have near' := st s ε s0 sp W' w1 w2 pc
     have inj : Function.Injective W := by
       rcases w4 with w4 | ⟨i, hi⟩
       · exact w4
@@ -361,19 +380,7 @@ theorem universal_design (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentr
         have b1 : min τ 1 * s ≤ 1 * s := mul_le_mul_of_nonneg_right (min_le_right _ _) s0.le
         nlinarith [Real.neg_one_le_cos (i * Real.pi / (m + 1))]
     -- both sequences are increasing with the same values
-    have eq : W = W' := by
-      have sW : StrictMono W := hWm.strictMono_of_injective inj
-      have im : univ.image W ⊆ univ.image W' := by
-        intro x hx
-        obtain ⟨i, -, hi⟩ := mem_image.mp hx
-        obtain ⟨j, hj⟩ := w3 i
-        exact mem_image.mpr ⟨j, mem_univ j, hj.trans hi⟩
-      have c1 : (univ.image W).card = m + 1 := by rw [card_image_of_injective _ inj]; simp
-      have c2 : (univ.image W').card = m + 1 := by rw [card_image_of_injective _ w1.injective]; simp
-      have ie := eq_of_subset_of_card_le im (by rw [c1, c2])
-      have u1 := orderEmbOfFin_unique c2 (f := W) (fun i => ie ▸ mem_image_of_mem W (mem_univ i)) sW
-      have u2 := orderEmbOfFin_unique c2 (f := W') (fun i => mem_image_of_mem W' (mem_univ i)) w1
-      exact u1.trans u2.symm
+    have eq := eq_of_sorted (hWm.strictMono_of_injective inj) w1 w3
     rw [eq]
     exact (near' j).trans_le (mul_le_mul_of_nonneg_right (min_le_left _ _) s0.le)
 

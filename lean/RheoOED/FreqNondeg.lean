@@ -10,14 +10,14 @@ variable {a b w : ℝ}
 theorem freq_nondegenerate (ha : 0 < a) (hab : a < b) (hw : 0 < w) (m : ℕ) {η : ℝ} (hη : 0 < η) :
     ∃ (c₀ : ℝ) (c : Bool → Fin (m + 1) → ℝ) (r : Fin (2 * (m + 1) + 2) → rates a b) (σ : Fin (2 * (m + 1) + 2) → ℝ),
       Nondegenerate η (1 / (2 * Real.cosh ((m + 1 : ℕ) * h a b w) ^ 2)) (fun x : rates a b => ind x) (kg a b w) c₀ c r σ ∧
-      noiseB c = freqB a b w (m + 1) := by
+      noiseB c = freqB a b w (m + 1) ∧ 2 * √(∑ s, c s (Fin.last m) ^ 2) = freqC a b w (m + 1) := by
   obtain ⟨q, dq, q1, q0, qz⟩ := merged_poly ha hab hw m
   obtain ⟨c₀, κ, e, v⟩ := jet_rep hw m q dq
   rw [qz] at v
   obtain ⟨r, rm, r0, rk⟩ := merged_nodes ha hab hw m
   have vp : ∀ x : ℝ, 0 < (x ^ 2 + w ^ 2) ^ (m + 1) := fun x => by positivity
   obtain ⟨σ, an, ss, tv, un⟩ := annihilator rm vp
-  have nB := noiseB_ruleOf (a := a) (b := b) hw v
+  have nB := And.intro (noiseB_ruleOf (a := a) (b := b) hw v) (noiseC_ruleOf (a := a) (b := b) hw v)
   have Ch := Real.cosh_pos ((m + 1 : ℕ) * h a b w)
   have E1 : 1 / (2 * Real.cosh ((m + 1 : ℕ) * h a b w) ^ 2) * (2 * Real.cosh ((m + 1 : ℕ) * h a b w) ^ 2) = 1 := by
     field_simp

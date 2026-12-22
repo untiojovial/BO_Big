@@ -74,7 +74,7 @@ Los datos no se copian en este repositorio.
 
 ```bash
 pip install -e ".[test]"
-pytest                                      # 59 tests, unos 15 segundos
+pytest                                      # 61 tests, unos 15 segundos
 python experiments/e1_certificates.py       # contraejemplo y cotas en aritmética racional exacta
 python experiments/e2_formula_check.py      # 200 diseños aleatorios, 60 dígitos, y contraste con LP
 python experiments/e3_law.py                # convergencia a la ley, n = 2..5
@@ -97,8 +97,10 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 1 (la regla afín es óptima), hasta un umbral de ruido | `affine_rule_optimal` |
 | Teorema 2, caso calibrado | `closed_form` |
 | Teorema 4 | `exact_ambiguity` |
-| Lema 5, con unicidad | `optimal_pattern` |
+| Lema 5, con unicidad y los pesos | `optimal_pattern`, `pattern_shares` |
 | Teorema 6 (frecuencias óptimas con poco ruido): valor mínimo, con A y B explícitas, y diseños óptimos o casi óptimos (que exista un óptimo exacto no se formaliza) | `small_noise_value`, `small_noise_design` |
+| Corolario 7 (separaciones iguales): cuánto se pierde, los valores para n = 3, 4, 5, siempre menos de e/2 y límite e/2 | `equal_gaps`, `equalRatio_values`, `equalRatio_lt`, `equalRatio_tendsto` |
+| Corolario 8 (errores al azar y repeticiones): anchura mínima, frecuencias y reparto óptimos, y error típico al repetir | `random_errors_value`, `random_errors_design`, `randomWidth_eq` |
 | Teorema 10, con unicidad | `tilted_chebyshev_optimal` |
 | Teorema 11 (ley universal): valor mínimo y diseños óptimos | `universal_value`, `universal_design` |
 | Teorema 13 (relajación): predicción de G(T) y parte permanente | `prediction`, `permanent_part` |
@@ -108,7 +110,7 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Ejemplo exacto de la sección 2 | `readings_equal`, `every_estimator_errs` |
 
 **No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral ni
-los corolarios 7 y 8 (separaciones iguales; errores al azar y repeticiones). Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
+que exista un diseño óptimo exacto. Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
 del diseño: Mathlib no tiene funciones elípticas de Jacobi, así que la demostración formal usa pasos de Landen y una constante sin explicitar.
 
 ```bash

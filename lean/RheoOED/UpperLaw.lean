@@ -96,10 +96,12 @@ theorem unif_deriv (h : Nondegenerate η E f k c₀ c r σ) {τ : ℝ} (hτ : 0 
   exact hw a x z ⟨hz.1, hz.2.trans (min_le_right _ _)⟩
     (by have := hz.2.trans (min_le_left _ _); have := hu a; linarith)
 
-theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → ℝ}
-    (hy : StrictMono y) (y0 : ∀ i, 0 ≤ y i) {β : ℝ} (hβ : 0 ≤ β) {θ : ℝ} (hθ : 0 < θ) :
-    ∃ s₁ > 0, ∀ s, 0 < s → s ≤ s₁ → ambiguity f (fun a x => k a x 0) (fun j => s * y j) (β * s ^ (m + 1)) ≤
-      2 * E + s * (slopeA k c r σ * ∑ i, y i + noiseB c * (β * ∑ i, nodeWeight y i) + θ) := by
+/-- The explicit rule for the design `s y`: its error is `E + s (A Σ y_j / 2 + o(1))` and its coefficients are
+`s⁻ᵐ` times continuous functions of `s` with known values at `0`. -/
+theorem upper_rule (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → ℝ} (hy : StrictMono y) (y0 : ∀ i, 0 ≤ y i) :
+    ∃ G : ι → ℝ → Fin (m + 1) → ℝ, (∀ a j, Continuous fun s => G a s j) ∧ (∀ a j, G a 0 j = c a (Fin.last m) * lag y j m) ∧
+      ∀ θ > 0, ∃ s₁ > 0, ∀ s, 0 < s → s ≤ s₁ → (∀ j, s * y j ∈ Set.Icc 0 η) ∧ ∃ c' : ℝ, ∀ x,
+        |f x - (c' + ∑ a, ∑ j, G a s j / s ^ m * k a x 0 (s * y j))| ≤ E + s * ((∑ i, y i) * slopeA k c r σ / 2 + θ) := by
   have cP : 0 < Fintype.card P := by rw [h.card]; omega
   haveI : Nonempty P := Fintype.card_pos_iff.mp cP
   haveI : Nonempty X := ⟨r (Classical.arbitrary P)⟩
@@ -126,29 +128,28 @@ theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → 
   have Vc : Continuous V := continuous_const.mul ((limitRule_cont h b₀ b).add Nc)
   set e : X → ℝ := fun x => f x - limitRule c₀ c k x with he
   have ec : Continuous e := h.hf.sub (limitRule_cont h c₀ c)
-  obtain ⟨sa, sa0, hsa⟩ := perturb_max ec Vc h.E0 (U := Y * A / 2) h.err (fun x hx => by
+  have pm := fun {τ : ℝ} (hτ : 0 < τ) => perturb_max ec Vc h.E0 (U := Y * A / 2) h.err (fun x hx => by
     obtain ⟨i, rfl⟩ := h.ext x hx
     have e1 := h.err_at i
     have e2 := h.sg_sq i
     simp only [he, hV, hb, e1]
     refine le_of_eq ?_
-    linear_combination (E * Y * A / 2) * e2) (τ := θ / 8) (by positivity)
+    linear_combination (E * Y * A / 2) * e2) hτ
   -- limits of the coefficients
   set γ : ι → ℝ → Fin (m + 1) → ℝ := fun a s j => gam y (c a) (fun l => Y * b a l) s j with hγ
   have γc : ∀ a j, Continuous fun s => γ a s j := fun a j => gam_cont _ _ _ _
   have γ0 : ∀ a j, γ a 0 j = c a (Fin.last m) * lag y j m := fun a j => gam_zero _ _ _ _
+  refine ⟨γ, γc, γ0, fun θ hθ => ?_⟩
+  obtain ⟨sa, sa0, hsa⟩ := pm (τ := θ / 8) (by positivity)
   obtain ⟨M, hM⟩ : ∃ M, ∀ a x, |k a x (m + 1) 0 / (m + 1).factorial| ≤ M := by
     choose M hM using fun a => isCompact_univ.exists_bound_of_continuousOn
       ((h.cont_x a le_rfl mz).div_const ((m + 1).factorial : ℝ)).continuousOn
     exact ⟨∑ a, |M a|, fun a x => (hM a x trivial).trans ((le_abs_self _).trans
       (single_le_sum (f := fun a => |M a|) (fun _ _ => abs_nonneg _) (mem_univ a)))⟩
   set φ₁ : ℝ → ℝ := fun s => ∑ a, |∑ j, γ a s j * y j ^ (m + 1) - c a (Fin.last m) * Y| * M with hφ₁
-  set φ₂ : ℝ → ℝ := fun s => 2 * β * ∑ a, ∑ j, |γ a s j| with hφ₂
   set φ₃ : ℝ → ℝ := fun s => ∑ a, ∑ j, |γ a s j| * y j ^ (m + 1) with hφ₃
   have c1 : Continuous φ₁ := continuous_finset_sum _ fun a _ =>
     (((continuous_finset_sum _ fun j _ => (γc a j).mul continuous_const).sub continuous_const).abs).mul continuous_const
-  have c2 : Continuous φ₂ := continuous_const.mul
-    (continuous_finset_sum _ fun a _ => continuous_finset_sum _ fun j _ => (γc a j).abs)
   have c3 : Continuous φ₃ := continuous_finset_sum _ fun a _ => continuous_finset_sum _ fun j _ => (γc a j).abs.mul continuous_const
   have z1 : φ₁ 0 = 0 := by
     simp only [hφ₁]
@@ -156,27 +157,23 @@ theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → 
     have : ∑ j, γ a 0 j * y j ^ (m + 1) = c a (Fin.last m) * Y := by
       simp only [γ0, mul_assoc]; rw [← mul_sum, lag_top hyi]
     rw [this, sub_self, abs_zero, zero_mul]
-  have z2 : φ₂ 0 = noiseB c * (β * ∑ i, nodeWeight y i) := by
-    simp only [hφ₂, γ0, abs_mul, lag_last, nodeWeight_abs, ← mul_sum, ← sum_mul]
-    unfold noiseB; ring
   have z3 : 0 ≤ φ₃ 0 := sum_nonneg fun a _ => sum_nonneg fun j _ => mul_nonneg (abs_nonneg _) (pow_nonneg (y0 j) _)
   obtain ⟨w₀, w0, wη, hw⟩ := unif_deriv h (τ := θ / 8 / (φ₃ 0 + 1)) (by positivity)
-  have ev : ∀ᶠ s in 𝓝 (0:ℝ), φ₁ s < θ / 8 ∧ φ₂ s < φ₂ 0 + θ / 4 ∧ φ₃ s < φ₃ 0 + 1 ∧ (∀ j, s * y j < w₀) ∧ s < sa := by
+  have ev : ∀ᶠ s in 𝓝 (0:ℝ), φ₁ s < θ / 8 ∧ φ₃ s < φ₃ 0 + 1 ∧ (∀ j, s * y j < w₀) ∧ s < sa := by
     refine (c1.tendsto' 0 _ z1 |>.eventually_lt_const (by positivity)).and ?_
-    refine ((c2.tendsto 0).eventually_lt_const (by linarith)).and ?_
     refine ((c3.tendsto 0).eventually_lt_const (by linarith)).and ?_
     refine (eventually_all.mpr fun j => ?_).and (gt_mem_nhds sa0)
     have : Continuous fun s : ℝ => s * y j := by fun_prop
     exact (this.tendsto' 0 0 (by simp)).eventually_lt_const w0
   obtain ⟨s₁, s10, hs₁⟩ := Metric.eventually_nhds_iff.mp ev
   refine ⟨s₁ / 2, by positivity, fun s s0 hs => ?_⟩
-  obtain ⟨g1, g2, g3, g4, g5⟩ := hs₁ (y := s) (by rw [Real.dist_eq, sub_zero, abs_of_pos s0]; linarith)
+  obtain ⟨g1, g3, g4, g5⟩ := hs₁ (y := s) (by rw [Real.dist_eq, sub_zero, abs_of_pos s0]; linarith)
   have sm : 0 < s ^ m := pow_pos s0 m
   have mW : ∀ j, s * y j ∈ Set.Icc 0 w₀ := fun j => ⟨mul_nonneg s0.le (y0 j), (g4 j).le⟩
   -- the rule
-  have errb : ∀ x, |f x - (c₀ + s * Y * b₀ + ∑ a, ∑ j, γ a s j / s ^ m * k a x 0 (s * y j))| ≤
+  refine ⟨fun j => ⟨(mW j).1, (mW j).2.trans wη⟩, c₀ + s * Y * b₀, fun x => ?_⟩
+  have errb : |f x - (c₀ + s * Y * b₀ + ∑ a, ∑ j, γ a s j / s ^ m * k a x 0 (s * y j))| ≤
       E + s * (Y * A / 2 + 3 * (θ / 8)) := by
-    intro x
     set R : ι → Fin (m + 1) → ℝ := fun a j => k a x 0 (s * y j) -
       ∑ l ∈ range (m + 1 + 1), k a x l 0 / l.factorial * (s * y j) ^ l with hR
     have Rb : ∀ a j, |R a j| ≤ θ / 8 / (φ₃ 0 + 1) * (s * y j) ^ (m + 1) := fun a j =>
@@ -236,12 +233,35 @@ theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → 
       refine this.trans (le_of_eq ?_); field_simp; ring
     refine (abs_sub _ _).trans ((add_le_add ((abs_sub _ _).trans (add_le_add b1 b2)) b3).trans (le_of_eq ?_))
     ring
+  refine errb.trans ?_
+  have : s * (Y * A / 2 + 3 * (θ / 8)) ≤ s * (Y * A / 2 + θ) := mul_le_mul_of_nonneg_left (by linarith) s0.le
+  linarith
+
+theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → ℝ}
+    (hy : StrictMono y) (y0 : ∀ i, 0 ≤ y i) {β : ℝ} (hβ : 0 ≤ β) {θ : ℝ} (hθ : 0 < θ) :
+    ∃ s₁ > 0, ∀ s, 0 < s → s ≤ s₁ → ambiguity f (fun a x => k a x 0) (fun j => s * y j) (β * s ^ (m + 1)) ≤
+      2 * E + s * (slopeA k c r σ * ∑ i, y i + noiseB c * (β * ∑ i, nodeWeight y i) + θ) := by
+  have cP : 0 < Fintype.card P := by rw [h.card]; omega
+  haveI : Nonempty P := Fintype.card_pos_iff.mp cP
+  haveI : Nonempty X := ⟨r (Classical.arbitrary P)⟩
+  obtain ⟨G, Gc, G0, H⟩ := upper_rule h hy y0
+  obtain ⟨s₁, s10, H⟩ := H (θ / 4) (by positivity)
+  set φ : ℝ → ℝ := fun s => 2 * β * ∑ a, ∑ j, |G a s j| with hφ
+  have c2 : Continuous φ := continuous_const.mul
+    (continuous_finset_sum _ fun a _ => continuous_finset_sum _ fun j _ => (Gc a j).abs)
+  have z2 : φ 0 = noiseB c * (β * ∑ i, nodeWeight y i) := by
+    simp only [hφ, G0, abs_mul, lag_last, nodeWeight_abs, ← mul_sum, ← sum_mul]
+    unfold noiseB; ring
+  obtain ⟨s₂, s20, hs₂⟩ := Metric.eventually_nhds_iff.mp ((c2.tendsto 0).eventually_lt_const (by linarith : φ 0 < φ 0 + θ / 4))
+  refine ⟨min s₁ (s₂ / 2), lt_min s10 (by positivity), fun s s0 hs => ?_⟩
+  have g2 := hs₂ (y := s) (by rw [Real.dist_eq, sub_zero, abs_of_pos s0]; linarith [hs.trans (min_le_right _ _)])
+  obtain ⟨mW, c', errb⟩ := H s s0 (hs.trans (min_le_left _ _))
+  have sm : 0 < s ^ m := pow_pos s0 m
   have fin := ambiguity_le h.hf (k := fun a x => k a x 0) (W := fun j => s * y j) (ε := β * s ^ (m + 1))
-    (fun a j => h.cont_x a (Nat.zero_le _) ⟨(mW j).1, (mW j).2.trans wη⟩) (by positivity)
-    (g := fun a j => γ a s j / s ^ m) errb
+    (fun a j => h.cont_x a (Nat.zero_le _) (mW j)) (by positivity) (g := fun a j => G a s j / s ^ m) errb
   refine fin.trans ?_
-  have g2' : 2 * (β * s ^ (m + 1)) * ∑ a, ∑ j, |γ a s j / s ^ m| = s * φ₂ s := by
-    simp only [hφ₂, abs_div, abs_of_pos sm, ← sum_div]
+  have g2' : 2 * (β * s ^ (m + 1)) * ∑ a, ∑ j, |G a s j / s ^ m| = s * φ s := by
+    simp only [hφ, abs_div, abs_of_pos sm, ← sum_div]
     rw [pow_succ]; field_simp; ring
   rw [g2', ← z2]
   have := mul_le_mul_of_nonneg_left g2.le s0.le

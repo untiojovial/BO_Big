@@ -110,6 +110,30 @@ theorem noiseB_ruleOf (hw : 0 < w) {κ : ℕ → ℂ}
   rw [abs_neg, abs_mul, abs_mul, abs_mul, abs_mul, s, abs_of_pos (by positivity : 0 < 1 / (2 * C ^ 2))]
   field_simp; ring
 
+/-- `2 |Γ|`: the price of random errors. -/
+noncomputable def freqC (a b w : ℝ) (n : ℕ) : ℝ := ‖quadConst a b w ^ n‖ / (Real.cosh (n * h a b w) ^ 2 * w ^ (n + 1))
+
+theorem noiseC_ruleOf (hw : 0 < w) {κ : ℕ → ℂ}
+    (h : κ m * (-Complex.I) ^ m * (Complex.I * w) * (-(2 * Complex.I * w)) ^ (m + 1) / 2 =
+      2 ^ m * quadConst a b w ^ (m + 1)) :
+    2 * √(∑ s, ruleOf (m := m) (1 / (2 * Real.cosh ((m + 1 : ℕ) * RheoOED.h a b w) ^ 2)) κ s (Fin.last m) ^ 2) =
+      freqC a b w (m + 1) := by
+  have c := Real.cosh_pos ((m + 1 : ℕ) * RheoOED.h a b w)
+  unfold freqC
+  rw [Fintype.sum_bool]
+  simp only [ruleOf, if_true, Bool.false_eq_true, if_false, Fin.val_last]
+  rw [last_coeff hw h, Complex.im_ofReal_mul, Complex.re_ofReal_mul]
+  generalize Real.cosh ((m + 1 : ℕ) * RheoOED.h a b w) = C at *
+  generalize quadConst a b w ^ (m + 1) = Q
+  have s : ((-1 : ℝ) ^ m / w ^ (m + 2)) ^ 2 = (1 / w ^ (m + 2)) ^ 2 := by
+    rw [div_pow, div_pow, ← pow_mul, mul_comm m 2, pow_mul]; simp
+  have e : (-(1 / (2 * C ^ 2) * ((-1) ^ m / w ^ (m + 2) * Q.im))) ^ 2 + (1 / (2 * C ^ 2) * ((-1) ^ m / w ^ (m + 2) * Q.re)) ^ 2 =
+      (1 / (2 * C ^ 2) * (1 / w ^ (m + 2)) * ‖Q‖) ^ 2 := by
+    rw [mul_pow _ ‖Q‖, Complex.sq_norm, Complex.normSq_apply]
+    linear_combination (1 / (2 * C ^ 2)) ^ 2 * (Q.im ^ 2 + Q.re ^ 2) * s
+  rw [e, Real.sqrt_sq (by positivity)]
+  field_simp; ring
+
 /-- The points where the limit rule errs most: the zero rate and `2n+1` rates in `[a,b]`. -/
 theorem merged_nodes (ha : 0 < a) (hab : a < b) (hw : 0 < w) (m : ℕ) : ∃ r : Fin (2 * (m + 1) + 2) → ℝ, StrictMono r ∧ r 0 = 0 ∧
     ∀ k : Fin (2 * (m + 1) + 1), r k.succ ∈ Set.Icc a b ∧ ph a b w (r k.succ) = k.val * (Real.pi / (2 * (m + 1))) := by

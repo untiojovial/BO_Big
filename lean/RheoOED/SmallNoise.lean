@@ -47,7 +47,7 @@ theorem freq_law (ha : 0 < a) (hab : a < b) (hw : 0 < wm) (hM : wm < wM) (m : �
           tol * lawScale (freqA a b wm (m + 1)) (freqB a b wm (m + 1)) (m + 1) ε := by
   haveI := isCompact_iff_compactSpace.mp (target_ind ha hab one_pos).compact
   have η0 : 0 < wM - wm := by linarith
-  obtain ⟨c₀, c, r, σ, N, nB⟩ := freq_nondegenerate ha hab hw m η0
+  obtain ⟨c₀, c, r, σ, N, nB, -⟩ := freq_nondegenerate ha hab hw m η0
   have H := freq_concentrates ha hab hw m (wM - wm)
   have sA := freq_slope ha hab hw N
   have A0 := freqA_pos ha hab hw (Nat.succ_pos m)

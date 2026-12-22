@@ -109,6 +109,25 @@ def test_equal_gaps_lose_little(n):
     ratio = (e.delta(eps) - d) / (optimal_value(n, 1, a, b, eps) - d)
     assert e.eps_star() > eps and abs(ratio - mpf(n) / 2 * (2 / mp.factorial(n)) ** (mpf(1) / n)) < 1e-4
 
+@pytest.mark.parametrize("n,eps,tol", [(2, 1e-7, .01), (3, 1e-9, .02)])
+def test_random_errors_and_repetitions(n, eps, tol):
+    """Corollary 8: a linear programme (rates on a grid, disc replaced by a 96-gon) against the formula."""
+    from scipy.optimize import linprog
+    a, b = .3, 3.; d, A, _ = map(float, constants(n, 1, a, b))
+    Q = 4 * (np.hypot(a, 1) * np.hypot(b, 1) + a * b + 1) * (a + 1j) * (b + 1j) / (b - a) ** 2
+    s = (2 ** (n - 1) * d * abs(Q) ** n * eps / A) ** (1 / n)
+    j = np.arange(n); w = 1 + s * (1 - np.cos(j * np.pi / n))
+    r = np.r_[0, np.geomspace(a, b, 700)][:, None]; f = (r[:, 0] == 0) * 1.
+    K = np.hstack([np.ones_like(r), w**2 / (r**2 + w**2), w * r / (r**2 + w**2)]); one = np.ones_like(r); O = np.zeros((len(r), n))
+    t = np.arange(96) * np.pi / 48; norm = np.zeros((96 * n, 3 * n + 2))
+    for i in j:
+        norm[96 * i:96 * i + 96, [1 + i, 1 + n + i, 2 * n + 2 + i]] = np.c_[np.cos(t), np.sin(t), -np.ones(96)]
+    sol = linprog(np.r_[np.zeros(2 * n + 1), 1, np.full(n, eps)], A_ub=np.vstack([np.hstack([K, -one, O]), np.hstack([-K, -one, O]), norm]),
+                  b_ub=np.r_[f, -f, np.zeros(96 * n)], bounds=(None, None), method="highs")
+    size = sol.x[2 * n + 2:]; weights = np.where(j == 0, 1 / n, 2 / n * np.cos(j * np.pi / 2 / n) ** 2)
+    assert abs((2 * sol.fun - d) / (n * A * s) - 1) < tol
+    assert np.abs(size / size.sum() - weights).max() < 3e-3
+
 def test_published_example():
     A, B = two_materials([1, 2], [F(1, 10), F(2, 5), F(3, 2), F(4), F(10)])
     assert A[F(0)] == F(2574, 4831)
