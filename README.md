@@ -74,7 +74,7 @@ Los datos no se copian en este repositorio.
 
 ```bash
 pip install -e ".[test]"
-pytest                                      # 54 tests, unos 15 segundos
+pytest                                      # 59 tests, unos 15 segundos
 python experiments/e1_certificates.py       # contraejemplo y cotas en aritmética racional exacta
 python experiments/e2_formula_check.py      # 200 diseños aleatorios, 60 dígitos, y contraste con LP
 python experiments/e3_law.py                # convergencia a la ley, n = 2..5
