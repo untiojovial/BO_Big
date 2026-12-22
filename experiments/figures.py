@@ -64,3 +64,18 @@ for p, c, m in zip([p for p in P if "23.4" not in p["file"]], C, "osD"):
     y.semilogx([c_["w_min"] * p["tau_terminal"] for c_ in p["cuts"] if c_["w_min"] * p["tau_terminal"] > .15], [100 * c_["theta_hi"] / c_["G1_at_wmin"] for c_ in p["cuts"] if c_["w_min"] * p["tau_terminal"] > .15], "-" + m, color=c, ms=4.5, label=p["file"].split("_")[1])
 y.set(xlabel=r"lowest frequency kept $\times$ terminal time", ylabel=r"largest $\theta$ / $G'$ (%)", ylim=(0, 110), title="(b) Share of $G'$ that could be permanent"); y.legend(title="PI melt", fontsize=7.5, title_fontsize=7.5)
 save(f, "fig4_real")
+
+# 5. fundamental limit and least favourable difference curve
+E9 = R("e9_limit_and_universality.json"); f, (x, y) = plt.subplots(1, 2, figsize=(7.2, 3.0), gridspec_kw={"wspace": .3})
+for a, c, m in zip((1.0, .2, .05), C, "osD"):
+    q = [r for r in E9["limit"] if r["a"] == a]; e = [r["eps"] for r in q]
+    x.fill_between(e, [r["lower"] for r in q], [min(1, r["upper"]) for r in q], color=c, alpha=.25, lw=0)
+    x.loglog(e, [r["lower"] for r in q], "-" + m, color=c, ms=4, label=rf"$\omega_{{\min}}/a={1/a:.0f}$, $\gamma={q[0]['gamma']:.3f}$")
+x.set(xlabel=r"reading error $\varepsilon$, all frequencies above $\omega_{\min}$", ylabel="worst-case ambiguity", title=r"(a) No sweep beats $\varepsilon^{\gamma}$", xlim=(1e-20, 1), ylim=(1e-15, 2)); x.legend(fontsize=7.5, loc="lower right")
+X = np.linspace(-1, 1, 121)
+for n, k, c in ((2, 12, C[0]), (3, 15, C[1]), (4, 24, C[2])):
+    r = next(r for r in E9["relaxation"] if r["n"] == n and r["k"] == k and r["T"] == 2)
+    y.plot((X + 1) / 2, r["curve"], color=c, label=f"n = {n}"); p = [(1 - np.cos(j * np.pi / n)) / 2 for j in range(n)]
+    y.plot(p, np.interp(p, (X + 1) / 2, r["curve"]), "o", color=c, ms=6, markeredgecolor="white")
+y.set(xlabel=r"$(t_{\max}-t)/2s$", ylabel=r"difference of the two $G(t)$ / $2\varepsilon$", title="(b) Least favourable pair: a Chebyshev polynomial", ylim=(-1.15, 1.65)); y.legend(ncol=3, fontsize=7.5, loc="upper center")
+save(f, "fig5_limit")

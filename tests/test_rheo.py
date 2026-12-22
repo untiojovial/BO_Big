@@ -5,6 +5,7 @@ from rheo_oed.extremal import Extremal, green
 from rheo_oed.law import spacing, allocation, constants, optimal_frequencies, optimal_value, richardson_nodes, amplification
 from rheo_oed.bounds import ambiguity
 from rheo_oed.certificate import two_materials, readings, certify_upper
+from rheo_oed import limits, relaxation
 
 @pytest.fixture(autouse=True)
 def precision():
@@ -115,3 +116,49 @@ def test_richardson_nodes_are_optimal(n, s):
             x = nodes(hi)
             assert amplification(x) <= L and mp.fprod(x) >= best * (1 - mpf(10) ** -15)
             if n > 2: assert mp.fprod(x) > best
+
+def test_difference_curve_is_the_curve_of_the_pair():
+    a, b, W = mpf(".2"), mpf(7), [mpf(1), mpf(3)]
+    e = Extremal(W, a, b)
+    for w in (".1", "2", "50"):
+        z = mp.mpc(0, mpf(w))
+        assert abs(mp.fsum(s * z / (z + r) for s, r in zip(e.sigma, e.nodes)) - limits.difference_curve(z, W, a, b)) < 1e-25
+
+def test_exponent_is_the_harmonic_measure():
+    a, b, w = mpf(".2"), mpf(2), mpf(1)
+    al, be = limits._corners(a, b, w)
+    I1 = mp.quad(lambda x: 2 / mp.sqrt(((al + x * x) ** 2 - 1) * (al + x * x - be)), [0, 1, 10, mp.inf])
+    I2 = mp.quad(lambda x: 2 / mp.sqrt((x * x + 2) * (1 + x * x + be) * (1 + x * x + al)), [0, 1, 10, mp.inf])
+    g = limits.exponent(a, b, w)
+    assert abs(g - I1 / (I1 + I2)) < 1e-12 and g > limits.exponent_inf(a, w)
+    assert abs(limits.exponent(a, mpf(10) ** 12, w) - limits.exponent_inf(a, w)) < 1e-9
+    assert abs(limits.exponent_inf(1, 10**6) / (2 / mp.pi * mp.sqrt(mpf(2) / 10**6)) - 1) < 1e-5
+
+def test_power_law_two_sided():
+    a, b, w = mpf(1), mpf(5), mpf(1); g = limits.exponent(a, b, w)
+    for n in (3, 8):
+        W = limits.equilibrium_frequencies(a, b, w, n); e = Extremal(W, a, b)
+        v = [limits.difference_curve(mp.mpc(0, mpf(10) ** (mpf(k) / 40)), W, a, b) for k in range(161)]
+        eps = max(max(abs(z.real), abs(z.imag)) for z in v) / 2
+        assert 1 < e.delta0 / eps**g < 3 and e.delta(eps) / eps**g < 8
+        assert abs(n / mp.log(1 / eps) - limits.frequencies_per_log(a, b, w)) < 2 / mp.log(1 / eps)
+
+@pytest.mark.parametrize("n,T,a", [(2, "inf", 1), (3, "2", 0)])
+def test_same_law_for_stress_relaxation(n, T, a):
+    old, mp.dps = mp.dps, 40
+    try:
+        eps, T, b = mpf(10) ** -15, mpf(T), 20
+        d, m, k = relaxation.law(n, 1, a, b, T); t, s = relaxation.optimal_times(n, 1, a, b, eps, T)
+        best = relaxation.ambiguity(t[::-1], a, b, eps, T)
+        assert abs((best - d) / (-n * k * m * s) - 1) < 1e-3
+        for f in (.8, 1.25):                                    # moving any earlier reading makes it worse
+            for j in range(1, n):
+                u = list(t); u[j] = 1 - (1 - t[j]) * f
+                assert relaxation.ambiguity(sorted(u), a, b, eps, T) > best
+        _, g, x = relaxation.best_rule(t[::-1], a, b, T)
+        sg = relaxation.extremal_weights(t[::-1], x, [2 * eps * mp.sign(v) for v in g])
+        for y in (-1, -.3, .2, .8, 1):                          # the two materials differ by a Chebyshev polynomial
+            F = mp.fsum(c * mp.exp(-r * (1 - s * (1 + y))) for c, r in zip(sg, x)) / (2 * eps)
+            assert abs(F - mp.sign(m) * mp.chebyt(n, y)) < 1e-2
+    finally:
+        mp.dps = old

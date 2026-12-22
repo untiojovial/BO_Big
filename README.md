@@ -15,16 +15,30 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 3. **Con ruido ε.** La ambigüedad es *exactamente* `Δ₀ + 2ε‖g‖₁` hasta un umbral ε* calculable. Demostrado.
 4. **Ley de frecuencias óptimas (ε → 0), para cualquier n:** `ω_j − ω_min ∝ sin²((j−1)π/2n)`. Son los extremos del
    polinomio de Chebyshev T_n menos el último. La proporción 1:2 es el caso n = 3; con n = 5 aparece la razón áurea. Demostrado.
-   El patrón ya se había publicado en otro campo; lo nuevo es la demostración y que valga aquí (ver «Novedad»).
+   El patrón ya se había publicado en otros campos (ver «Novedad»).
 5. **Reparto de repeticiones:** 1/3, 1/2 y 1/6 para tres frecuencias; fórmula general en el artículo.
-6. **Extrapolación de Richardson.** Los mismos nodos se usan desde 2022 para mitigar errores en ordenadores cuánticos, con su
-   optimalidad comprobada solo en parte y numéricamente. Aquí se demuestra que son el único óptimo global, para todo n.
-7. **Sin poder justificar `a`:** θ no se puede certificar, pero sí G(T) a un plazo finito. Con un error del 1 % y un margen
+6. **Límite para cualquier barrido.** Aunque se midan *todas* las frecuencias por encima de ω_min, la ambigüedad es del orden de `ε^γ`.
+   Con tasas sin cota superior, `γ = (2/π)·arccos tan(½·arctan(ω_min/a))`; con `b` finito, un cociente de integrales elípticas.
+   Con unas `M·log(1/ε)` frecuencias explícitas se alcanza ese orden, salvo un factor `log n`. Demostrado.
+
+   | ω_min / a | γ | Diez veces más precisión divide ε^γ entre |
+   |---|---|---|
+   | 1 | 0,728 | 5,3 |
+   | 10 | 0,280 | 1,9 |
+   | 100 | 0,090 | 1,23 |
+   | 1000 | 0,028 | 1,07 |
+
+7. **Ley universal.** El patrón de la ley 4 vale para cualquier familia suave de medidas que cumpla una condición de no degeneración. Para
+   lecturas reales la escala es `4(ε/|m|)^(1/n)`, con un único número `m`. La razón: los dos materiales más difíciles de distinguir se
+   diferencian justo en un polinomio de Chebyshev, y se mide en sus picos. Demostrado.
+8. **Tiempos óptimos en un ensayo de relajación.** Para predecir G(T) más allá de la duración t_max del ensayo:
+   `t_max − t_j ≈ 4(ε/|m|)^(1/n)·sin²((j−1)π/2n)`. No hace falta suponer una tasa mínima `a`. Demostrado.
+9. **Sin poder justificar `a`:** θ no se puede certificar, pero sí G(T) a un plazo finito. Con un error del 1 % y un margen
    del 10 %, hasta T ≈ 2,2/ω_min; con un 0,1 %, hasta 5,3/ω_min. Es un cálculo numérico con cotas por ambos lados.
 
 ## Lo que no hay que prometer
 
-- **La ley es asintótica.** Con un error del 1 % casi no aporta: si ω_min = 10a, un barrido denso deja un 83,6 % de
+- **Las leyes 4, 7 y 8 son asintóticas**, y el límite 6 da el orden, no la constante. Con un error del 1 % casi no aporta: si ω_min = 10a, un barrido denso deja un 83,6 % de
   ambigüedad y tres puntos logarítmicos un 84,1 %. Importa a partir de ~0,1 % de error (70,8 % → 55,7 % con tres frecuencias).
 - **Frente a pasos iguales gana poco:** un 4 % del exceso con n = 3, y nunca más de un factor e/2 ≈ 1,36. Lo que de verdad cuenta es
   agrupar las frecuencias cerca de ω_min.
@@ -36,14 +50,16 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 
 | Resultado | Situación |
 |---|---|
-| Patrón sin²(jπ/2n) y reparto de repeticiones | **No es nuevo.** Krebsbach, Trauzettel y Calzona, *Phys. Rev. A* 106, 062436 (2022), para extrapolar a ruido cero |
-| Que ese patrón es el óptimo, y el único | No se ha encontrado demostrado. Los autores dejaron un paso comprobado solo numéricamente (n ≤ 1000) y admiten que podría haber otros mínimos |
-| Fórmula cerrada `sech²`, efecto exacto del ruido y paso de la reología a ese patrón | No se han encontrado publicados |
-| Acotar módulos a partir de datos ya medidos | No es nuevo: Eyre, Milton y Lakes, *Rheol. Acta* 41 (2002) 461–470. No optimizan frecuencias, y el error lo tratan por simulación |
+| Patrón sin²(jπ/2n) y reparto de repeticiones | **No es nuevo.** Krebsbach, Trauzettel y Calzona, *Phys. Rev. A* 106, 062436 (2022) |
+| Que ese patrón es óptimo para extrapolar (teorema 10) | **Probablemente tampoco.** Huber (1975) y Huang y Studden (1988) resuelven ese problema en estadística con puntos de Chebyshev. Solo se reclama la demostración corta y su verificación en Lean |
+| Acotar módulos a partir de datos ya medidos | **No es nuevo:** Eyre, Milton y Lakes, *Rheol. Acta* 41 (2002) 461–470 |
+| Que el error de extrapolar siga una potencia de ε | **No es nuevo** como fenómeno: Demanet y Townsend (2019), Trefethen (2020), Grabovsky y Hovsepyan (2020) |
+| Fórmula `sech²` y efecto exacto del ruido | No se han encontrado publicados |
+| Exponente γ explícito para espectros positivos, y número y posición de las frecuencias que lo alcanzan | No se han encontrado publicados |
+| Ley universal con escala `4(ε/\|m\|)^(1/n)`, y su aplicación a G* y a relajación | No se han encontrado publicadas |
 
-Leídos en sus partes relevantes: los dos artículos citados y Mattei, Milton y Putinar (arXiv:2007.13964). **Faltan por leer**
-Salzer (1960), Rivlin (1975) y Hoel y Levine (1964), de los que solo se ha visto el resumen o el título. No encontrar algo no
-prueba que no exista.
+**Faltan por leer** Huber (1975), Huang y Studden (1988), Spruill (1984), Salzer (1960), Rivlin (1975) y Hoel y Levine (1964): solo se han
+visto resúmenes o citas. No encontrar algo no prueba que no exista.
 
 ## Datos reales
 
@@ -58,13 +74,14 @@ Los datos no se copian en este repositorio.
 
 ```bash
 pip install -e ".[test]"
-pytest                                      # 46 tests, unos segundos
+pytest                                      # 51 tests, unos 15 segundos
 python experiments/e1_certificates.py       # contraejemplo y cotas en aritmética racional exacta
 python experiments/e2_formula_check.py      # 200 diseños aleatorios, 60 dígitos, y contraste con LP
 python experiments/e3_law.py                # convergencia a la ley, n = 2..5
 python experiments/e4_finite_noise.py       # comparación de diseños con ruido realista
 python experiments/e5_limits.py             # límite de un barrido denso y de los barridos logarítmicos
 python experiments/e7_finite_horizon.py     # predicción de G(T) sin suponer a
+python experiments/e9_limit_and_universality.py  # límite ε^γ y ley universal, 40 dígitos
 pip download RepTate==1.3.3 --no-deps -d data && unzip -q data/RepTate-*.whl -d data/reptate
 python experiments/e6_real_polyisoprene.py data/reptate/RepTate-1.3.3.data/data/data/PI_LINEAR
 python experiments/e8_real_pla.py data/pla  # con los dos ZIP de Zenodo 17288444 descomprimidos en data/pla
@@ -84,8 +101,8 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 10, con unicidad | `tilted_chebyshev_optimal` |
 | Ejemplo exacto de la sección 2 | `readings_equal`, `every_estimator_errs` |
 
-**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral y el
-teorema 6 (el límite ε → 0).
+**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral, el
+teorema 6 (el límite ε → 0) ni los teoremas 11, 13 y 14 (ley universal, relajación y límite para cualquier barrido).
 
 ```bash
 cd lean && lake exe cache get && lake build   # necesita elan; descarga Mathlib (varios GB)
@@ -93,7 +110,7 @@ cd lean && lake exe cache get && lake build   # necesita elan; descarga Mathlib 
 
 ## Pendiente
 
-- Leer Salzer (1960), Rivlin (1975) y Hoel y Levine (1964), que no se han podido abrir desde aquí.
+- Leer los seis trabajos clásicos citados en «Novedad», que no se han podido abrir desde aquí.
 - Revisión de las demostraciones por un matemático ajeno al proyecto.
 - Ensayo propio: una red entrecruzada y un fundido con meseta parecida.
 - Autoría del artículo (ahora hay un hueco).
