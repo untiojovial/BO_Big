@@ -51,7 +51,7 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 | Resultado | Situación |
 |---|---|
 | Patrón sin²(jπ/2n) y reparto de repeticiones | **No es nuevo.** Krebsbach, Trauzettel y Calzona, *Phys. Rev. A* 106, 062436 (2022) |
-| Que ese patrón es óptimo para extrapolar (teorema 10) | **Probablemente tampoco.** Huber (1975) y Huang y Studden (1988) resuelven ese problema en estadística con puntos de Chebyshev. Solo se reclama la demostración corta y su verificación en Lean |
+| Que ese patrón es óptimo para extrapolar (teorema 10) | **No es nuevo.** Huber (1975), con la demostración corregida por Huang y Studden (1988), según el capítulo de Wiens (2015). Solo se aporta una demostración corta y su verificación en Lean |
 | Acotar módulos a partir de datos ya medidos | **No es nuevo:** Eyre, Milton y Lakes, *Rheol. Acta* 41 (2002) 461–470 |
 | Que el error de extrapolar siga una potencia de ε | **No es nuevo** como fenómeno: Demanet y Townsend (2019), Trefethen (2020), Grabovsky y Hovsepyan (2020) |
 | Fórmula `sech²` y efecto exacto del ruido | No se han encontrado publicados |

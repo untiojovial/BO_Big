@@ -9,6 +9,7 @@ Extrapolating to `0` from nodes `1 ≤ x_0 < ... < x_{n-1}` amplifies data error
 M. Krebsbach, B. Trauzettel and A. Calzona (Phys. Rev. A 106, 062436, 2022) proposed the "tilted Chebyshev
 nodes" `x_j = 1 + s (1 - cos(jπ/n))` and showed that they are a critical point, up to an identity that
 they checked numerically (`slope_node` in `Law.lean`). Here: they are the unique global minimiser.
+The design result itself goes back to Huber (1975) and Huang and Studden (1988).
 -/
 
 open Finset

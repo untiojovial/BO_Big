@@ -316,15 +316,16 @@ Euclidean error is bounded and repetitions are equal, $D$ becomes $(\sum_j\prod_
 three-frequency ratio is numerically $1.833$ instead of $2$.
 \end{remark}
 
-\section{Consequence: optimal nodes for Richardson extrapolation}\label{rich}
+\section{A related classical problem: Richardson extrapolation}\label{rich}
 
 Extrapolating a function to $0$ by the polynomial through its values at $1\le x_0<\dots<x_{n-1}$ multiplies data errors by
 $\Lambda(x)=\sum_j\gamma_j$, $\gamma_j=\prod_{k\ne j}\bigl|\frac{x_k}{x_k-x_j}\bigr|$, and has a truncation error proportional to $\prod_jx_j$. In quantum
 error mitigation, Krebsbach, Trauzettel and Calzona \cite{ktc} proposed the nodes $z_j$ below. They showed that $z$ is a critical point up to an
 identity which ``has not been achieved analytically for arbitrary $n$'' (checked numerically for $n\le1000$), and noted that other minima might exist. The
 identity is the one in the proof of Lemma~\ref{lemma}, and convexity settles the rest.
-In statistics the same problem is older: Huber \cite{huber} and Huang and Studden \cite{hs} seek minimax designs for extrapolating a function with bounded $n$-th derivative from a half-line, with $n$ readings, and find Chebyshev points. We therefore claim only the short proof below and
-its formal verification, not the result. [Draft note, to be removed: \cite{huber,hs} have so far been consulted only through abstracts and citations.]
+
+The result, however, is not new. Huber \cite{huber} asked for the $n$ points in $(0,\infty)$ and the linear predictor of $f(-1)$ that minimise the maximal mean squared error over all $f$ with $|f^{(n)}|$ bounded, and found Chebyshev points; Huang and Studden \cite{hs} corrected his proof (we rely on the account in \cite{wiens}). After the shift $x\mapsto x+1$ the worst
+bias is proportional to $\prod x_j$ and the least standard error to $\Lambda(x)$, so this is the same trade-off. We include the theorem because its proof is short and formally verified, and because \cite{ktc} does not mention this work.
 
 \begin{theorem}\label{richthm}
 Let $n\ge1$, $s>0$ and $z_j=1+s\bigl(1-\cos\frac{j\pi}n\bigr)$, $j=0,\dots,n-1$. If $1\le x_0<\dots<x_{n-1}$ and $\Lambda(x)\le\Lambda(z)$, then
@@ -585,15 +586,14 @@ Here the worst case over materials is computed \emph{before} measuring, in close
 pose a close extremal problem for composites and work with explicit non-sharp estimates. Optimality of affine rules is standard in optimal recovery \cite{donoho,ef}.
 
 \emph{Optimal nodes.} Chebyshev points are optimal for polynomial extrapolation at fixed range (Hoel and Levine \cite{hl}), and nodes that minimise
-the noise amplification of numerical differentiation were studied by Salzer and Rivlin \cite{salzer,rivlin}. In statistics, minimax designs for extrapolation under a bounded derivative go back to Huber \cite{huber,hs,spr}. The pattern of Lemma~\ref{lemma}, including the allocation of
+the noise amplification of numerical differentiation were studied by Salzer and Rivlin \cite{salzer,rivlin}. In statistics, minimax designs for extrapolation under a bounded derivative go back to Huber \cite{huber,hs,spr}; see Section~\ref{rich}. The pattern of Lemma~\ref{lemma}, including the allocation of
 repetitions, appears explicitly in Krebsbach, Trauzettel and Calzona \cite{ktc}.
 In all these cases the nodes are sampling points of a polynomial; here the frequencies are the \emph{poles}, and Theorem~\ref{law} shows that the small-noise limit is the same.
 Frequency-range selection for rheological model fitting is studied in \cite{wang}.
 
 \emph{Limits of extrapolation.} Demanet and Townsend \cite{dt} and Trefethen \cite{tref} quantify stable extrapolation of bounded analytic functions, and Grabovsky and Hovsepyan \cite{gh} find power laws for continuation in Hardy spaces.
 
-We have not found Theorems \ref{closed} (as a statement about materials), \ref{noise}, \ref{law}, \ref{unithm}, \ref{relax} or \ref{limthm} in the literature. [Draft note, to be removed: \cite{salzer,rivlin,hl} have so far
-been consulted only through abstracts or titles and must be read before submission.]
+We have not found Theorems \ref{closed} (as a statement about materials), \ref{noise}, \ref{law}, \ref{unithm}, \ref{relax} or \ref{limthm} in the literature; Theorem~\ref{richthm} is known. [Draft note, to be removed: \cite{huber,hs,spr,salzer,rivlin,hl} have so far been consulted only through abstracts, titles or later accounts and must be read before submission.]
 
 \section{Limitations}
 
@@ -626,5 +626,6 @@ similar plateau modulus is the natural next test.
 \bibitem{spr} M. C. Spruill, Optimal designs for minimax extrapolation, \emph{J. Multivariate Anal.} 15 (1984) 52--62.
 \bibitem{tref} L. N. Trefethen, Quantifying the ill-conditioning of analytic continuation, \emph{BIT Numer. Math.} 60 (2020) 901--915.
 \bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} 285 (2025) 109817.
+\bibitem{wiens} D. P. Wiens, Robustness of design, in: A. Dean et al. (eds.), \emph{Handbook of Design and Analysis of Experiments}, Chapman \& Hall/CRC, 2015, ch.~20.
 \end{thebibliography}
 \end{document}
