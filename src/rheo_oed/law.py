@@ -56,7 +56,7 @@ def optimal_value(n, w0, a, b, eps, ref=None):
 
 
 def richardson_nodes(n, s):
-    """1 + s (1 - cos(j pi/n)): the nodes of Krebsbach, Trauzettel and Calzona (2022), optimal by Theorem 10."""
+    """1 + s (1 - cos(j pi/n)): the nodes of Krebsbach, Trauzettel and Calzona (2022), optimal by Theorem 14."""
     return [1 + mpf(s) * t for t in spacing(n)]
 
 

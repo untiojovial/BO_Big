@@ -1,6 +1,6 @@
 import RheoOED.Geometry
 /-!
-# Theorem 14 (iv): `γ` lies in `(0,1)` and decreases strictly in `b`
+# Theorem 13 (iv): `γ` lies in `(0,1)` and decreases strictly in `b`
 -/
 open Real Set
 namespace RheoOED
@@ -199,7 +199,7 @@ theorem limGamma_lt {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) :
   rw [limGamma_eq ha hab hw]
   exact gG_mem (tq_mem ha hw).1 (tq_mono ha hab hw) (tq_mem (ha.trans hab) hw).2
 
-/-- **Theorem 14 (iv), first half.** `γ` decreases strictly in `b`. -/
+/-- **Theorem 13 (iv), first half.** `γ` decreases strictly in `b`. -/
 theorem limGamma_anti {a b b' w : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < b') (hw : 0 < w) :
     limGamma a b' w < limGamma a b w := by
   rw [limGamma_eq ha hab hw, limGamma_eq ha (hab.trans hb) hw]

@@ -2,7 +2,7 @@ import RheoOED.LimitUpper
 import RheoOED.LimitLower
 import RheoOED.GammaLimit
 /-!
-# Theorem 14: the fundamental limit
+# Theorem 13: the fundamental limit
 -/
 open Real Finset Filter Topology
 namespace RheoOED
@@ -17,7 +17,7 @@ theorem h_pos {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) : 0 < h a b 
     nlinarith [mul_lt_mul_of_pos_left h1 hb, mul_lt_mul_of_pos_left h2 ha, mul_pos ha hw]
   exact log_pos (by linarith [sqrt_nonneg (((a * √(b ^ 2 + w ^ 2) + b * √(a ^ 2 + w ^ 2)) / ((b - a) * w)) ^ 2 - 1)])
 
-/-- **Theorem 14 (i) and (ii).** Reading every frequency above `w` leaves an ambiguity of exact order
+/-- **Theorem 13 (i) and (ii).** Reading every frequency above `w` leaves an ambiguity of exact order
 `ε^γ`, and `⌈M log (1/ε)⌉` frequencies are as good as all of them. -/
 theorem fundamental_limit {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ ε, 0 < ε → ε ≤ 1 / 2 →
@@ -34,7 +34,7 @@ theorem fundamental_limit {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) 
   refine ⟨L ε h0 (by linarith), le_trans (Delta_mono hab.le h0.le ?_) D, ω, w1, D⟩
   rintro _ ⟨j, rfl⟩; exact w1 j
 
-/-- **Theorem 14 (iii).** A sweep that reaches the order `ε^γ` has at least
+/-- **Theorem 13 (iii).** A sweep that reaches the order `ε^γ` has at least
 `γ/(2h(w)) log (1/ε) - C''` frequencies. -/
 theorem frequencies_needed {a b w C' : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) (hC : 0 < C') :
     ∃ C'' : ℝ, ∀ ε, 0 < ε → ∀ W : Finset ℝ, (∀ x ∈ W, w ≤ x) →
@@ -48,7 +48,7 @@ theorem frequencies_needed {a b w C' : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 <
   rw [div_mul_eq_mul_div, ← sub_div, div_le_iff₀ (by positivity), one_div, log_inv]
   linarith
 
-/-- **Theorem 14 (iv).** `0 < γ < 1`; `γ` decreases strictly in `b`, to
+/-- **Theorem 13 (iv).** `0 < γ < 1`; `γ` decreases strictly in `b`, to
 `γ_∞ = (2/π) arccos tan (½ arctan (w/a))`, and `γ_∞ ~ (2/π)√(2a/w)` as `a → 0`. -/
 theorem limit_exponent {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) :
     (0 < limGamma a b w ∧ limGamma a b w < 1) ∧

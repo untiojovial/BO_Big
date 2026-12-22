@@ -1,11 +1,13 @@
-\documentclass[11pt]{article}
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{lmodern}
+\documentclass[12pt,a4paper]{iopart}
+% Manuscript for Inverse Problems (IOP Publishing). Class files: iopart.cls, iopart12.clo (LPPL, IOP Publishing Ltd).
+\pdfminorversion=4
+\expandafter\let\csname equation*\endcsname\relax   % iopart and amsmath both define equation*
+\expandafter\let\csname endequation*\endcsname\relax
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,booktabs,microtype}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,array,booktabs,microtype}
 \usepackage[hidelinks]{hyperref}
-\usepackage[font=small,labelfont=bf]{caption}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -21,26 +23,75 @@
 \newcommand{\wref}{\omega_{*}}
 \renewcommand{\Re}{\operatorname{Re}}
 \renewcommand{\Im}{\operatorname{Im}}
-
-\title{Can oscillatory rheometry distinguish a solid from a slow liquid?\\[2pt]
-\large Exact ambiguity, a universal law for optimal designs, and a limit for every sweep}
-\author{[Author names and affiliations to be completed]}
-\date{Draft, December 2026}
+\newcommand{\todo}[1]{\textbf{[#1]}}   % every \todo must be gone before submission
+\allowdisplaybreaks
 
 \begin{document}
-\maketitle
+
+\title[Distinguishing a solid from a slow liquid]{Can oscillatory rheometry distinguish a solid from a slow liquid? Exact ambiguity, optimal frequencies and a limit for every sweep}
+\author{\todo{First Author}$^1$ and \todo{Second Author}$^2$}
+\address{$^1$ \todo{Department, Institution, City, Country}}
+\address{$^2$ \todo{Department, Institution, City, Country}}
+\ead{\todo{corresponding author's e-mail}}
 
 \begin{abstract}
-\noindent
-A viscoelastic material is a solid if part of its stiffness survives forever. We ask how well this permanent fraction $\theta$ can be determined from storage and loss moduli, for
-\emph{every} positive relaxation spectrum with rates in $\{0\}\cup[a,b]$. (i) For $n$ frequencies without noise the worst-case ambiguity is $\sech^2\bigl(\sum_jh(\om_j)\bigr)$ with an explicit $h$, and with reading error $\eps$ it is
-exactly affine in $\eps$ up to a computable threshold. (ii) No sweep above $\wm$, however dense and wide, does better than $c\,\eps^\gamma$, and $\lceil M\log(1/\eps)\rceil$ explicit frequencies achieve $C\,\eps^\gamma$. The exponent is a ratio of elliptic integrals; for unbounded rates it is
-$\gamma=\frac2\pi\arccos\tan(\frac12\arctan\frac{\wm}a)$, so that for $a=\wm/100$ halving $\eps^\gamma$ takes about $2200$ times better precision. (iii) For fixed $n$ and $\eps\to0$ the optimal frequencies satisfy $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$. This is a universal law: we prove it for any smooth
-family of measurements satisfying a non-degeneracy condition, with scale $4(\eps/|m|)^{1/n}$ for real readings, where $m$ is a single number. The reason is that the two least distinguishable materials then differ by a Chebyshev polynomial. As a second example we obtain the optimal times for predicting a relaxation modulus beyond the duration of a test, with no
-assumption on slow modes. (iv) At $1\%$ error the ambiguity is governed by $\wm/a$: a dense sweep leaves $84\%$ when $\wm=10a$. Sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The exact formulas (calibrated case), the optimality of the pattern for every $n$, the optimal-frequency law with its constants and its version for random errors, the universal law, the law for relaxation tests and the limit are machine-checked in Lean~4.
+A viscoelastic material is a solid if part of its stiffness survives forever. Deciding this from oscillatory measurements is an ill-posed inverse problem, because a slow enough liquid imitates a solid. We quantify how well the permanent fraction of the stiffness can be determined from storage and loss moduli, over all positive relaxation spectra whose non-zero rates lie in a given interval, and we find the frequencies that determine it best. (i) For any finite set of frequencies the worst-case ambiguity without noise has an elementary closed form. With reading errors bounded by $\eps$ it is exactly affine in $\eps$ up to a computable threshold. (ii) As $\eps\to0$ the optimal frequencies approach the lowest accessible one, $\wm$, in a fixed pattern, $\om_j-\wm\propto\sin^2((j-1)\pi/2n)$, with explicit constants. For random errors the same pattern holds, with explicit optimal numbers of repetitions. (iii) The pattern is universal. It holds for any smooth family of measurements that satisfies a non-degeneracy condition, because the readings of the two least distinguishable materials then differ, to leading order, by a Chebyshev polynomial. As a second example we obtain the optimal times of a relaxation test. (iv) No sweep above $\wm$, however dense and wide, does better than $c\,\eps^\gamma$, where $\gamma$ is an explicit ratio of elliptic integrals, and a number of explicit frequencies proportional to $\log(1/\eps)$ attains this order. If the slowest admissible mode is a hundred times slower than $\wm$ and rates are unbounded above, halving $\eps^\gamma$ takes about $2200$ times better precision. At $1\%$ error what matters is the lowest frequency, and the choice of the others changes little. Published sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The main theorems are machine-checked in Lean~4.
 \end{abstract}
 
-\section{Problem}
+\vspace{1pc}
+\noindent{\it Keywords\/}: optimal experimental design, analytic continuation, optimal recovery, linear viscoelasticity, relaxation spectrum, Chebyshev polynomials, formal verification
+
+\ams{45Q05, 62K05, 41A50, 30B40, 74D05}
+
+\submitto{\IP}
+
+\section{Introduction}
+
+Does a material flow if one waits long enough? A cross-linked rubber or a set gel keeps a finite stiffness for ever. A melt of long entangled chains looks the same for a while, and then flows. The distinction decides whether a gel has set \cite{wc}, whether a soft material has a true yield stress \cite{bw}, and whether a part under a constant load stops creeping. The difficulty is an old one, and Reiner's Deborah number \cite{reiner} expresses it: the answer depends on how long one waits. The standard laboratory test, small-amplitude oscillatory shear, reads the storage and loss moduli $G'$ and $G''$ at a few frequencies, and a cycle at the lowest one, $\wm$, takes a time $2\pi/\wm$. The question of this paper is what such readings can say about infinite time.
+
+Mathematically this is an inverse problem for a positive measure. A linear viscoelastic material is a superposition of relaxation modes, the moduli are integrals against its relaxation spectrum, and the permanent stiffness is the mass of the spectrum at rate zero. Recovering a whole spectrum from the moduli is ill posed and is usually regularised \cite{hw}, and data in a window of frequencies determine the spectrum only on a range of relaxation times shorter than the reciprocal window \cite{da}. We ask for one number, the permanent fraction $\theta$, and use no regularisation other than positivity and a lower bound $a$ on the non-zero rates. Two questions then have sharp answers. How different can two materials be that give the same readings? And which frequencies make this ambiguity as small as possible?
+
+The answers can be used before an experiment, to decide whether a given instrument can settle the question at all, to choose the frequencies, and to share the repetitions among them. After it, they give an error bar that rests on no fitted model. The kernel $i\om/(i\om+r)$ is that of any relaxation of Debye type with a positive spectrum, so the results carry over, with a change of names, to dielectric and impedance spectroscopy. The design law covers any smooth one-parameter family of measurements, and we work out relaxation tests as a second example.
+
+\subsection{Results}
+
+\begin{itemize}
+\item \emph{Exact ambiguity} (Theorems~\ref{closed} and~\ref{noise}). For $n$ frequencies without noise the largest possible difference in $\theta$ between two materials with the same readings is $\sech^2\bigl(\sum_jh(\om_j)\bigr)$, with an elementary function $h$. With errors up to $\eps$ in every reading it is exactly affine in $\eps$ up to a computable threshold.
+\item \emph{Optimal frequencies} (Theorem~\ref{law}, Corollaries~\ref{equal} and~\ref{rep}). For fixed $n$ and $\eps\to0$ the optimal frequencies satisfy $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$, and all constants are explicit. For random errors the optimal shares of repetitions are $\frac13,\frac12,\frac16$ for $n=3$, and are explicit for every $n$. Equal gaps enlarge the excess over the noise-free limit by $4\%$, $8\%$ and $10\%$ for $n=3,4,5$, and never by more than a factor $e/2$.
+\item \emph{Universality} (Theorem~\ref{unithm}, Corollary~\ref{why}). The same pattern is optimal for any smooth family of measurements that satisfies a non-degeneracy condition. For real readings the scale is $4(\eps/|m|)^{1/n}$, where $m$ is a single number. For relaxation tests this gives the optimal times for predicting the modulus beyond the duration of the test, with no assumption on slow modes (Theorem~\ref{relax}).
+\item \emph{A limit for every sweep} (Theorem~\ref{limthm}). No set of frequencies above $\wm$ does better than $c\,\eps^\gamma$, and $\lceil M\log(1/\eps)\rceil$ explicit frequencies achieve $C\,\eps^\gamma$. The exponent is a ratio of elliptic integrals. For unbounded rates it is $\gamma=\frac2\pi\arccos\tan(\frac12\arctan\frac{\wm}a)$.
+\end{itemize}
+
+\subsection{Relation to earlier work}
+
+\emph{Bounds from data.} Bounding a viscoelastic modulus at unmeasured frequencies from discrete data is not new. Eyre, Milton and
+Lakes \cite{eml} do it with extremal rational functions, for relaxation models that include an equilibrium modulus, following \cite{mem}. Their bounds are
+computed \emph{given the data}. They recommend a few accurate readings, observe that with widely spaced data the bounds diverge rapidly below the lowest frequency, and assess errors by Monte Carlo
+simulation, knowing no other method ``than by computation''. Grabovsky \cite{grab} gives certified reconstructions of Stieltjes functions.
+Here the worst case over materials is computed \emph{before} measuring, in closed form, together with the exact effect of noise, and then optimised over frequencies.
+
+\emph{Extremal functions and optimal recovery.} The Chebyshev functions with prescribed poles behind Theorem~\ref{closed} are classical \cite{bez}. Mattei, Milton and Putinar \cite{mmp}
+pose a close extremal problem for composites and work with explicit non-sharp estimates. Optimality of affine rules is standard in optimal recovery \cite{donoho,ef}. For functions in a Hilbert space and a fixed finite set of data points, Hovsepyan \cite{hov} shows that the first correction due to errors is linear in $\eps$. Theorem~\ref{noise} is the analogue for positive measures and uniform errors, where the affine law is exact up to a threshold.
+
+\emph{Experimental design.} For ill-posed linear problems designs are usually computed. Haber, Horesh and Tenorio \cite{hht} control the average error of regularised estimates, and Alexanderian \cite{alex} reviews the Bayesian theory for problems governed by partial differential equations. Our criterion is the worst case over all positive spectra, and the small-noise designs are in closed form.
+Frequency-range selection for fitting a rheological model is studied in \cite{wang}.
+
+\emph{Optimal nodes.} Chebyshev points are optimal for polynomial extrapolation at fixed range (Hoel and Levine \cite{hl}), and nodes that minimise
+the noise amplification of numerical differentiation were studied by Salzer and Rivlin \cite{salzer,rivlin}. In statistics, minimax designs for extrapolation under a bounded derivative go back to Huber \cite{huber,hs,spr}; see~\ref{rich}. The pattern of Lemma~\ref{lemma}, including the allocation of
+repetitions, appears explicitly in Krebsbach, Trauzettel and Calzona \cite{ktc}.
+In all these cases the nodes are sampling points of a polynomial. Here the frequencies are the \emph{poles} of rational functions, and Theorem~\ref{law} shows that the small-noise limit is the same.
+
+\emph{Limits of extrapolation.} That the error of analytic continuation follows a power $\eps^\gamma$ of the data error is well known. Grabovsky and Hovsepyan give the exponent explicitly for Hardy functions on a half-plane, from data on an interval of its boundary \cite{go}, and in other geometries \cite{gh}, and Demanet and Townsend \cite{dt} and Trefethen \cite{tref} study bounded analytic functions. For permittivities, which are also integrals of positive measures, \cite{feas} bounds the worst case by a power law and supports its exact exponent numerically. Theorem~\ref{limthm} proves the law from both sides for a mass at rate zero, with an explicit exponent, and shows how many frequencies are needed and where to put them.
+
+To our knowledge, Theorem~\ref{closed} as a statement about materials, and Theorems~\ref{noise}, \ref{law}, \ref{unithm}, \ref{relax} and~\ref{limthm}, are new.
+
+\subsection{Organisation and verification}
+
+Section~\ref{prob} states the problem and its dual. Sections~\ref{nf} and~\ref{no} give the exact ambiguity without and with noise, Sections~\ref{fl} and~\ref{uni} the optimal designs, and Section~\ref{limit} the limit for every sweep. Section~\ref{hor} treats materials without a lower rate, Section~\ref{num} the numerical evidence, and Section~\ref{melts} published data on real melts. Section~\ref{discuss} says what follows for an experiment, and lists the limitations.
+
+Several proofs are long, so the main theorems were also formalised in the proof assistant Lean~4, which checks every logical step. \ref{lean} lists exactly what was and was not formalised. Artificial-intelligence assistants were used at every stage of the work, including the search for proofs and the writing of the formalisation and of the software. The disclosure statement in the Acknowledgments gives the details. The formalised theorems do not require trust in these tools, because the kernel of Lean checks their proofs. What a reader has to compare is the formal statements with those of the paper.
+
+\section{The problem and its dual}\label{prob}
 
 Let $\mu$ be a probability measure on $S=\{0\}\cup[a,b]$, $0<a<b$, and $G(t)=\int_S e^{-rt}\,d\mu(r)$ the
 normalised relaxation modulus. The quantity of interest is the permanent fraction
@@ -55,7 +106,7 @@ most $\eps$. The \emph{ambiguity} of the experiment is
 \Delta_\eps(W)=\sup\bigl\{\theta(\mu)-\theta(\nu):\ \|M_W(\mu-\nu)\|_\infty\le2\eps\bigr\},
 \end{equation}
 the largest difference in $\theta$ between two materials that can produce the same data.
-The lower rate $a$ is essential: as $a\to0$ a slow liquid imitates a solid and $\Delta_0(W)\to1$.
+The lower rate $a$ is essential: as $a\to0$ a slow liquid imitates a solid and $\Delta_0(W)\to1$. It is an assumption about the material, and has to be justified by physics; Section~\ref{hor} shows what can be said without it.
 
 \begin{theorem}[Duality; affine rules are optimal]\label{dual}
 Let $f=\mathbf 1_{\{0\}}$. For $\eps\ge0$,
@@ -83,7 +134,7 @@ $\Delta^{\rm u}_\eps(W;\wref)$ the supremum \eqref{def} over such measures with 
 The substitution $d\tilde\mu=K'_{\wref}d\mu$ turns $\tilde\mu$ into a probability measure with
 $\tilde\mu(\{0\})=\mu(\{0\})$ and kernels $K/K'_{\wref}$, so Theorem~\ref{dual} applies unchanged.
 
-\section{Noise-free ambiguity}
+\section{Noise-free ambiguity}\label{nf}
 
 Define, for $0<\om\le\infty$,
 \begin{equation}\label{h}
@@ -168,7 +219,7 @@ $h^2/2\le\cosh h-1\le\alpha+\alpha^2/2$. (c) Sum (b): $h(\om_j)\le\rho^{-(j-1)/2
 Ten points per decade give $1/(1-\rho^{-1/2})=9.2$: with no noise at all, extending such a sweep upwards
 for ever is worth at most $9.2$ readings at $\wm$.
 
-\section{Exact effect of noise}
+\section{Exact effect of noise}\label{no}
 
 Let $c,g$ be the coefficients of the extremal function, $f-c-g\cdot K_W=E\,\sgn(\sigma_i)$ at $x_i$. The solution
 $d\in\R^{N+2}$ of
@@ -195,16 +246,15 @@ $g'_j=\Re\gamma_j$, $g''_j=-\Im\gamma_j$, and $s_j=s(-i\om_j)$, $s'=ds/dr$, in t
 \frac{(s_j+s_k)(s_j+\bar s_k)}{(s_j-s_k)(s_j-\bar s_k)} .
 \end{equation}
 
-\section{The optimal-frequency law}
+\section{The optimal-frequency law}\label{fl}
 
 Frequencies want to merge at $\wm$ (Corollary~\ref{cor}a), but \eqref{gamma} then diverges. The balance is
 explicit. Write $\om_j=\wm+\delta_j$, $0\le\delta_1<\dots<\delta_n$, and
 $D(\delta)=\sum_j\prod_{k\ne j}|\delta_j-\delta_k|^{-1}$. With $s,s'$ evaluated at $-i\wm$ let
-\[
-A=2d_n\tanh(nh(\wm))\,|h'(\wm)|,\quad
-\Gamma=\frac{d_n}{2i\wm s'}\Bigl(\frac{2s\Re s}{i\Im s}\Bigr)^{n}(-is')^{1-n},\quad
-B=2|\Re\Gamma|{+}2|\Im\Gamma|.
-\]
+\begin{gather*}
+A=2d_n\tanh(nh(\wm))\,|h'(\wm)|,\qquad B=2|\Re\Gamma|+2|\Im\Gamma|,\\
+\Gamma=\frac{d_n}{2i\wm s'}\Bigl(\frac{2s\Re s}{i\Im s}\Bigr)^{n}(-is')^{1-n}.
+\end{gather*}
 Both constants are elementary: with $X=\sqrt{a^2+\wm^2}$, $Y=\sqrt{b^2+\wm^2}$ and $Z=XY+ab+\wm^2$,
 \begin{equation}\label{AB}
 |h'(\wm)|=\frac{ab}{\wm XY\tanh h(\wm)},\quad
@@ -244,7 +294,7 @@ and $\min F=nAs_*$; at $s=s_*$ the common ratio has the required size. The weigh
 $U_{n-1}'(y_j)=(-1)^{j+1}n/\sin^2(j\pi/n)$ and $U_{n-1}(1)=n$.
 \end{proof}
 The pattern and its weights are not new: they are the small-spacing limit of the ``tilted Chebyshev nodes'' of
-\cite{ktc}; see Section~\ref{rich}. What is new here is the proof, and the reduction of the rheometric problem to this one (Theorem~\ref{law}).
+\cite{ktc}; see~\ref{rich}. What is new here is the proof, and the reduction of the rheometric problem to this one (Theorem~\ref{law}).
 
 \begin{theorem}[Optimal frequencies at small noise]\label{law}
 Fix $n\ge2$, $0<a<b$ and a band $[\wm,\om_{\max}]$ with $\om_{\max}>\wm$. As $\eps\to0$,
@@ -278,6 +328,7 @@ minimisers.
 \end{proof}
 
 \begin{center}\small
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{cll}
 \toprule
 $n$ & gaps relative to the first & fraction of repetitions (Cor.~\ref{rep})\\
@@ -313,7 +364,8 @@ The standard error is $\varsigma N^{-1/2}(\sum_j|\gamma_j|^2/p_j)^{1/2}\ge\varsi
 $p_j\propto|\gamma_j|$. The remaining problem is Theorem~\ref{dual} with $\|g\|_1$ replaced by $\sum_j|\gamma_j|$, i.e.\ with
 the error of each complex reading measured in Euclidean norm, and the proofs above apply verbatim. They also apply with a different error
 $\eps(1\pm t)$, $t$ fixed, at one frequency: comparing the resulting lower bounds shows that in every nearly optimal rule $|\gamma_j|$ is asymptotically
-proportional to the weights of Lemma~\ref{lemma}, so $p_j$ tends to them.
+proportional to the weights of Lemma~\ref{lemma}, so $p_j$ tends to them. Rounding $Np_j$ to whole numbers changes the standard error by a factor
+$1+O(1/N)$, so the same holds, as $N\to\infty$, when the numbers of readings are whole.
 \end{proof}
 
 \begin{remark}[Scope of the pattern]
@@ -323,35 +375,6 @@ $\frac{s+1}{s-1}\cdot\frac{\wref^2}{\wref^2-\wm^2}$. It does \emph{not} cover er
 Euclidean error is bounded and repetitions are equal, $D$ becomes $(\sum_j\prod_{k\ne j}|\delta_j-\delta_k|^{-2})^{1/2}$ and the
 three-frequency ratio is numerically $1.833$ instead of $2$.
 \end{remark}
-
-\section{A related classical problem: Richardson extrapolation}\label{rich}
-
-Extrapolating a function to $0$ by the polynomial through its values at $1\le x_0<\dots<x_{n-1}$ multiplies data errors by
-$\Lambda(x)=\sum_j\gamma_j$, $\gamma_j=\prod_{k\ne j}\bigl|\frac{x_k}{x_k-x_j}\bigr|$, and has a truncation error proportional to $\prod_jx_j$. In quantum
-error mitigation, Krebsbach, Trauzettel and Calzona \cite{ktc} proposed the nodes $z_j$ below. They showed that $z$ is a critical point up to an
-identity which ``has not been achieved analytically for arbitrary $n$'' (checked numerically for $n\le1000$), and noted that other minima might exist. The
-identity is the one in the proof of Lemma~\ref{lemma}, and convexity settles the rest.
-
-The result, however, is not new. Huber \cite{huber} asked for the $n$ points in $(0,\infty)$ and the linear predictor of $f(-1)$ that minimise the maximal mean squared error over all $f$ with $|f^{(n)}|$ bounded, and found Chebyshev points; Huang and Studden \cite{hs} corrected his proof (we rely on the account in \cite{wiens}). After the shift $x\mapsto x+1$ the worst
-bias is proportional to $\prod x_j$ and the least standard error to $\Lambda(x)$, so this is the same trade-off. We include the theorem because its proof is short and formally verified, and because \cite{ktc} does not mention this work.
-
-\begin{theorem}\label{richthm}
-Let $n\ge1$, $s>0$ and $z_j=1+s\bigl(1-\cos\frac{j\pi}n\bigr)$, $j=0,\dots,n-1$. If $1\le x_0<\dots<x_{n-1}$ and $\Lambda(x)\le\Lambda(z)$, then
-$\prod_jx_j\ge\prod_jz_j$, with equality only for $x=z$.
-\end{theorem}
-\begin{proof}
-Put $y_j=\log x_j$. Then $\log\bigl|\frac{x_k}{x_k-x_j}\bigr|=\frac{y_k-y_j}2-\log\bigl(2\sinh\frac{|y_k-y_j|}2\bigr)$ is a strictly convex function of
-$y_k-y_j$ on each side of $0$, so $\Lambda$ is convex in $y$, strictly in every direction that changes a difference. Moreover
-\[
-\frac{\partial\Lambda}{\partial y_k}=-\sum_{j\ne k}\frac{x_j\gamma_j+x_k\gamma_k}{x_k-x_j},\qquad x_j\gamma_j=\Bigl(\prod_ix_i\Bigr)\prod_{k\ne j}|x_j-x_k|^{-1}.
-\]
-At $x=z$ this is $\prod_iz_i$ times the derivative of $D$ in Lemma~\ref{lemma} at the pattern with $s_*=s$, which equals $-2^{n-1}s^{-n}$ for every
-$k\ge1$. So $\partial\Lambda/\partial y_k=-\kappa$ with $\kappa>0$ for $k\ge1$ and, since $\Lambda(tx)=\Lambda(x)$, $\partial\Lambda/\partial y_0=(n-1)\kappa$. By convexity,
-\[
-\Lambda(x)\ \ge\ \Lambda(z)-\kappa\Bigl(\sum_jy_j-\sum_j\log z_j\Bigr)+n\kappa\,y_0 .
-\]
-As $y_0\ge0$ and $\Lambda(x)\le\Lambda(z)$, the claim follows. Equality forces $y_0=0$ and all differences equal to those of $\log z$.
-\end{proof}
 
 \section{The same law for any smooth measurement}\label{uni}
 
@@ -510,9 +533,10 @@ $1/|G|\ge2/q'-1\ge1/q'$, so $|G|\le q'$; and $G(t_*)\ge q'/2B(t_*)\ge\frac12q'^{
 P(t):=\frac1{2\pi}\int_0^{2\pi}\frac{\Re G(e^{i\psi})}{t-\varrho\cos\psi}\,d\psi=\frac{G(t)}{\sqrt{t^2-\varrho^2}} .
 \]
 For $t_0\in[-\varrho,\varrho]$ let $p_0=\frac{t_*-t_0}{1-t_*t_0}$, $w(t_0)=\frac{p_0(1-p_0^2)(1-t_*t_0)}{1+p_0^2}\ge w_0>0$ and $S(p)=\frac1{(1-t_*p)(t(p)-t_0)}$. A direct computation gives
-\[
-1=w(t_0)\bigl[S(0)-S(1)-S(-1)\bigr],\qquad1-\frac{p(1-p_0^2)}{(p-p_0)(1+pp_0)}=w(t_0)\bigl[S(p)+S(-1/p)-S(1)-S(-1)\bigr].
-\]
+\begin{gather*}
+1=w(t_0)\bigl[S(0)-S(1)-S(-1)\bigr],\\
+1-\frac{p(1-p_0^2)}{(p-p_0)(1+pp_0)}=w(t_0)\bigl[S(p)+S(-1/p)-S(1)-S(-1)\bigr].
+\end{gather*}
 Take $\psi$ uniform on the circle, $t_0=\varrho\cos\psi$, $r_0\in[a,b]$ the corresponding rate and $g=w_0\Re G(e^{i\psi})/w(t_0)\in[-1,1]$. Let $\nu$ be the law of $r_0$, $\nu_g$ its version weighted by $1-g$, and $\mu=\bar g\,\delta_0+\nu_g$ with $\bar g=\mathbb E g$. The two identities turn into values of $P$: $\bar g=w_0\bigl[P(t_*)-O(q')\bigr]\ge c_1q'^{\,\gamma}-C_1q'$, and for every $\om\ge\wm$ the four points
 $t(p)$, $t(-1/p)$, $t(\pm1)$ are on the unit circle, so the readings of $\mu$ and $\nu$ differ by at most $C_1q'$. For small $q'$, $\bar g>0$ and both are materials. So $\Delta_{C_1q'}(\Omega)\ge c_2q'^{\,\gamma}$. Consecutive values of $q'$ have a bounded ratio and $\Delta_\eps$ increases with $\eps$.
 
@@ -521,7 +545,7 @@ $t(p)$, $t(-1/p)$, $t(\pm1)$ are on the unit circle, so the readings of $\mu$ an
 \emph{(iv).} By \eqref{form}, $\gamma/(1-\gamma)$ is the ratio of the integrals over $(0,t_a)$ and $(-1,0)$. When $b$ increases, so does $t_b$, and $(1-x/t_b)^{-1/2}$ decreases for $x>0$ and increases for $x<0$. For $b\to\infty$, $t_b\to1$, $\lambda\to0$, $\gamma\to2\phi/\pi$ with $\cos^2\phi=\frac{1-t_a}{1+t_a}=\tan^2(\frac12\arctan\frac{\wm}a)$.
 \end{proof}
 
-The power law itself is no surprise: $\gamma$ is the harmonic measure of the band $\{i\om:|\om|\ge\wm\}$ seen from $0$ in the plane cut along $[-b,-a]$, such exponents come from the two-constants theorem, and sharp versions are known for other classes of functions \cite{dt,tref,gh}. Jacobi's transformation is the classical tool behind Zolotarev's problems and elliptic filters. The points here are that positivity of the spectrum does not improve the exponent, that the exponent is explicit, and that
+The power law itself is no surprise: $\gamma$ is the harmonic measure of the band $\{i\om:|\om|\ge\wm\}$ seen from $0$ in the plane cut along $[-b,-a]$, such exponents come from the two-constants theorem, and sharp versions are known for other classes of functions \cite{dt,tref,gh}. Jacobi's transformation is the classical tool behind Zolotarev's problems and elliptic filters. That positivity of the measures does not improve the exponent agrees with what \cite{feas} found for permittivities. The points here are that the law is proved from both sides for a spectrum with a mass at zero, that the exponent is explicit, and that
 $\lceil M\log(1/\eps)\rceil$ explicit frequencies are as good as a continuum up to a constant. The constants depend on $b$, and $M\to\infty$ as $b\to\infty$. For large $n$ the frequencies \eqref{design} have a density that behaves like $(\om-\wm)^{-1/2}$ at $\wm$, as do the points $\sin^2(j\pi/2n)$ of Theorem~\ref{law}.
 
 \section{Without a lower rate: finite horizons}\label{hor}
@@ -536,23 +560,18 @@ A sweep sees only slightly beyond the inverse of its lowest frequency, and a ten
 horizon by a factor of about $2$. The upper end of the compatible range of $\theta$ does not need $a$ either; only the claim that a
 material \emph{is} a solid does.
 
-\section{Numerical evidence}
+\section{Numerical evidence}\label{num}
 
-\paragraph{Formulas.} For 200 random designs ($1\le n\le6$, half of them uncalibrated) the explicit primal measure and dual
+\subsection{Checks of the formulas}
+ For 200 random designs ($1\le n\le6$, half of them uncalibrated) the explicit primal measure and dual
 function were evaluated with 60 digits: the closed form matches the primal value to $4\cdot10^{-60}$ and the
 dual identities to $2\cdot10^{-35}$. In the 27 calibrated designs with $\eps^*>2\cdot10^{-4}$, Theorem~\ref{noise} at $0.9\,\eps^*$ lies inside
 independent linear-programming bounds of width below $7\cdot10^{-6}$. For $W=\{1,\frac32\}$, $a=\frac1{10}$, $b=10$,
 $\eps=10^{-3}$, exact rational arithmetic with Bernstein coefficients proves $\Delta_\eps\le0.5791277$; the formula gives $0.5791277$. A separately
 written program (rational primal and dual certificates) reproduces the values for $n=2,3$ to all digits printed. 
 
-\paragraph{Formal proofs.} The following are checked in Lean~4 with Mathlib, for all $n$ and all probability measures on $S$: the calibrated formula of
-Theorem~\ref{closed}, with attainment; Theorem~\ref{noise}, with some positive threshold; the optimality of the affine rule among all rules
-(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; the exact example of Section~2; Theorem~\ref{unithm}, for compact $S$, finitely many real components and hypotheses (N) and (M) as stated; Theorem~\ref{law}, with $A$ and $B$ as in \eqref{AB}, for every $n\ge1$ (the value as bounds for all designs, attained by the pattern up to $o(1)$; that a minimiser exists is not formalised); Corollaries~\ref{equal} and~\ref{rep}, in the same sense, with $p_j$ real fractions; Theorem~\ref{relax}; and all four parts of Theorem~\ref{limthm}. Not formalised: Theorem~\ref{dual} for large
-$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, and, in Theorem~\ref{limthm}, the value of $C$ and the closed form \eqref{design}. Mathlib has no Jacobi elliptic functions, so the formal proof of Theorem~\ref{limthm} replaces $B$ and $G$ by products of iterated Landen steps, one for each binary digit of $n$; the frequencies are then obtained from the zeros in the same way, with an unspecified constant. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
-$P_n$ defined by adding the phases $\arccos\frac{\sqrt{a^2+\om^2}(b-r)-\sqrt{b^2+\om^2}(r-a)}{(b-a)\sqrt{r^2+\om^2}}$, the function $\frac12(1+T)=P_n^2/\prod_j(r^2+\om_j^2)$ is a squared cosine on $[a,b]$ and
-$\cosh^2H$ at $0$. The formal proof of Theorem~\ref{law} checks (N) and (M) of Theorem~\ref{unithm} with all frequencies merged at $\wm$, where $T=\cos(2n\arccos\cdot)$ is a Chebyshev polynomial in $2\cos^2-1$ of one phase; it finds $\Gamma$ from the numerator of $T$ at $r=-i\wm$, and $A$ by comparing the law at $\eps=0$ with Theorem~\ref{closed}.
-
-\paragraph{Law.} Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
+\subsection{The law of optimal frequencies}
+ Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
 $\eps<\eps^*$ checked at every optimum) with the pattern. For $n=3$, $a=0.1\wm$, $b=100a$ the gap ratio is $2.386$, $2.076$, $2.016$,
 $2.0034$ at $\eps=10^{-6},10^{-8},10^{-10},10^{-12}$; the deviation behaves as $34.3\,\eps^{1/3}$. The convergence is slow, and
 slower for larger $n$.
@@ -562,7 +581,8 @@ slower for larger $n$.
 between the gap ratios of the true optimum and the pattern ($a=0.1$, $b=10$, $\wm=1$). Real rheometers work far to the right of
 the asymptotic regime.}\label{f1}\end{figure}
 
-\paragraph{Limit and universality.} For $b=5\wm$ and $\wm/a=1,5,20$, the explicit pair and the explicit rule of Theorem~\ref{limthm} were evaluated for the design \eqref{design}, $1\le n\le14$ (Figure~\ref{f5}a). As pair we took the extremal one of Theorem~\ref{closed} for this design. With $s(z)=\sqrt{(z+a)/(z+b)}$ and $\Pi(z)=\prod_l\frac{(s(z)-s(i\om_l))(s(z)-s(-i\om_l))}{(s(z)+s(i\om_l))(s(z)+s(-i\om_l))}$ its difference curve is
+\subsection{The limit and the universal law}
+ For $b=5\wm$ and $\wm/a=1,5,20$, the explicit pair and the explicit rule of Theorem~\ref{limthm} were evaluated for the design \eqref{design}, $1\le n\le14$ (Figure~\ref{f5}a). As pair we took the extremal one of Theorem~\ref{closed} for this design. With $s(z)=\sqrt{(z+a)/(z+b)}$ and $\Pi(z)=\prod_l\frac{(s(z)-s(i\om_l))(s(z)-s(-i\om_l))}{(s(z)+s(i\om_l))(s(z)+s(-i\om_l))}$ its difference curve is
 \begin{equation}\label{curve}
 \int\frac z{z+r}\,d\sigma(r)=\frac{2\tanh H}{\sinh L(z)}\sqrt{\frac{ab}{(z+a)(z+b)}},\qquad e^{-L}=\Pi,\quad H=\tfrac12L(0),
 \end{equation}
@@ -573,7 +593,8 @@ favourable pair approaches $T_n$ (Figure~\ref{f5}b).
 \begin{figure}[t]\centering\includegraphics[width=.97\textwidth]{fig5_limit}
 \caption{(a) Two-sided bounds for the ambiguity when all frequencies above $\wm$ are read ($b=5\wm$); shaded: between the explicit pair and the explicit rule. (b) Difference of the two least distinguishable materials in a relaxation test, target $G(2t_{\max})$, rates in $[0,20/t_{\max}]$. Dots: optimal reading times.}\label{f5}\end{figure}
 
-\paragraph{Realistic errors.} Figures~\ref{f2} and \ref{f3} use two-sided linear-programming bounds that agree to $2\cdot10^{-4}$ or
+\subsection{Realistic errors}
+ Figures~\ref{f2} and \ref{f3} use two-sided linear-programming bounds that agree to $2\cdot10^{-4}$ or
 better. At $1\%$ error, no choice of frequencies matters much: with $\wm=10a$ a dense sweep leaves $83.6\%$ ambiguity, a
 three-point logarithmic sweep $84.1\%$. Certifying $\theta$ to within $10\%$ requires $\wm\approx1.2a$ at $1\%$ error and
 $\wm\approx2.5a$ at $0.1\%$. Design matters from about $0.1\%$ downwards: three frequencies then give $70.8\%$ (logarithmic sweep over
@@ -584,7 +605,10 @@ two decades), $58.9\%$ (closed-form law) and $55.7\%$ (numerical optimum), again
 \begin{figure}[t]\centering\includegraphics[width=\textwidth]{fig3_designs}
 \caption{Ambiguity of $n$-point designs, $a=0.1$, $b=100$, $\wm=1$.}\label{f3}\end{figure}
 
-\paragraph{Polyisoprene melts.} We use published master curves of nearly monodisperse linear polyisoprene \cite{auhl}, as
+\section{Real melts}\label{melts}
+
+\subsection{Polyisoprene melts}
+ We use published master curves of nearly monodisperse linear polyisoprene \cite{auhl}, as
 distributed with RepTate \cite{reptate}. They reach the terminal regime, so the truth is known: $\theta=0$. We hide all
 frequencies below a cut-off and compute the largest $\theta$ over all positive spectra, plus a Newtonian term, that fit the
 remaining data within $1.2$ times the best attainable misfit ($2.7$--$4.3\%$ of $|G^*|$ for the three longest chains). Slow modes are allowed
@@ -593,7 +617,8 @@ largest compatible $\theta$ is $47$\,Pa with all the data, but once the lowest f
 rate, more than $80\%$ of the measured $G'$ could be permanent (Figure~\ref{f4}): the entangled melt cannot be told from a rubber by any
 method that uses only positivity.
 
-\paragraph{Poly(lactic acid) at fixed temperature.} The open data of \cite{pla} contain 13 isothermal sweeps of two commercial grades
+\subsection{Poly(lactic acid) at fixed temperature}
+ The open data of \cite{pla} contain 13 isothermal sweeps of two commercial grades
 (110--180\,$^\circ$C, down to $0.1$--$1$ rad/s), so no superposition is involved. In 11 sweeps a positive spectrum fits within $0.3$--$2\%$, and
 the largest compatible $\theta$ is $18$--$48\%$ of the lowest measured $G'$ (tolerance $1.2$ times the misfit, at least $1\%$). For example, for
 grade 3D850 at 180\,$^\circ$C it is $93$\,Pa, although $G''/G'=14.5$ there. In the coldest sweep of each grade ($110$ and
@@ -604,58 +629,138 @@ changes during the test, for instance by crystallising, would produce; the data 
 \caption{Real melts with low frequencies hidden. (a) Largest permanent modulus compatible with the remaining data, 483k melt.
 (b) The same relative to $G'$ at the lowest frequency kept.}\label{f4}\end{figure}
 
-\section{Relation to earlier work}
+\section{Discussion}\label{discuss}
 
-\emph{Bounds from data.} Bounding a viscoelastic modulus at unmeasured frequencies from discrete data is not new. Eyre, Milton and
-Lakes \cite{eml} do it with extremal rational functions, for relaxation models that include an equilibrium modulus, following \cite{mem}. Their bounds are
-computed \emph{given the data}; they recommend a few accurate readings, observe that with widely spaced data they diverge rapidly below the lowest frequency, and assess errors by Monte Carlo
-simulation, knowing no other method ``than by computation''. Grabovsky \cite{grab} gives certified reconstructions, and \cite{gh} worst-case power laws for continuation.
-Here the worst case over materials is computed \emph{before} measuring, in closed form, together with the exact effect of noise, and then optimised over frequencies.
+\subsection{What follows for an experiment}
 
-\emph{Extremal functions.} The Chebyshev functions with prescribed poles behind Theorem~\ref{closed} are classical \cite{bez}. Mattei, Milton and Putinar \cite{mmp}
-pose a close extremal problem for composites and work with explicit non-sharp estimates. Optimality of affine rules is standard in optimal recovery \cite{donoho,ef}.
+\begin{itemize}
+\item \emph{Justify $a$ first.} Without a lower bound on the non-zero rates no data at finite frequencies can certify a solid. A prediction up to a finite horizon is still possible, and with $1\%$ error and a $10\%$ margin the horizon is about $2.2/\wm$ (Section~\ref{hor}).
+\item \emph{Lower $\wm$ before adding frequencies.} Certifying $\theta$ to within $10\%$ needs $\wm\approx1.2a$ at $1\%$ error and $\wm\approx2.5a$ at $0.1\%$. If that is out of reach, no sweep will do.
+\item \emph{At $1\%$ error, do not fine-tune the other frequencies.} In the example of Section~\ref{num} three logarithmically spaced frequencies are within one percentage point of a dense sweep.
+\item \emph{From about $0.1\%$ downwards, cluster near $\wm$.} The optimum of \eqref{def} is cheap to compute for the actual $\eps$, and the law of Theorem~\ref{law} gives the starting point and the shares of the repetitions.
+\item \emph{Report $\theta$ as an interval}, together with the value of $a$ that was assumed.
+\end{itemize}
 
-\emph{Optimal nodes.} Chebyshev points are optimal for polynomial extrapolation at fixed range (Hoel and Levine \cite{hl}), and nodes that minimise
-the noise amplification of numerical differentiation were studied by Salzer and Rivlin \cite{salzer,rivlin}. In statistics, minimax designs for extrapolation under a bounded derivative go back to Huber \cite{huber,hs,spr}; see Section~\ref{rich}. The pattern of Lemma~\ref{lemma}, including the allocation of
-repetitions, appears explicitly in Krebsbach, Trauzettel and Calzona \cite{ktc}.
-In all these cases the nodes are sampling points of a polynomial; here the frequencies are the \emph{poles}, and Theorem~\ref{law} shows that the small-noise limit is the same.
-Frequency-range selection for rheological model fitting is studied in \cite{wang}.
+\subsection{Limitations}
 
-\emph{Limits of extrapolation.} Demanet and Townsend \cite{dt} and Trefethen \cite{tref} quantify stable extrapolation of bounded analytic functions, and Grabovsky and Hovsepyan \cite{gh} find power laws for continuation in Hardy spaces.
-
-We have not found Theorems \ref{closed} (as a statement about materials), \ref{noise}, \ref{law}, \ref{unithm}, \ref{relax} or \ref{limthm} in the literature; Theorem~\ref{richthm} is known. [Draft note, to be removed: \cite{huber,hs,spr,salzer,rivlin,hl} have so far been consulted only through abstracts, titles or later accounts and must be read before submission.]
-
-\section{Limitations}
-
-Certifying a solid requires a physically justified $a$; otherwise only finite horizons (Section~\ref{hor}) are meaningful. The model assumes a linear,
+The model assumes a linear,
 stationary sample. The analysis is worst-case: smoothness or a parametric model reduces the ambiguity, at the price of an assumption that the data
-cannot test. The laws of Theorems~\ref{law}--\ref{relax} are asymptotic, and the constant $c$ in Theorem~\ref{limthm} is not explicit. The pattern improves on equal gaps by a few per cent, and should not be used as a recipe at $1\%$ error, where the numerical
-optimum of \eqref{def} is cheap to compute. All frequencies are given the same cost, although low ones take longer. The ranges for real data are
+cannot test. The laws of Theorems~\ref{law}--\ref{relax} are asymptotic, and the constant $c$ in Theorem~\ref{limthm} is not explicit. For few frequencies the pattern improves on equal gaps by a few per cent of the excess only, and should not be used as a recipe at $1\%$ error. All frequencies are given the same cost, although low ones take longer. The ranges for real data are
 computed on a grid of 20 rates per decade, with a tolerance estimated from the same data. A prospective experiment on a cross-linked network and a melt of
 similar plateau modulus is the natural next test.
 
-\begin{thebibliography}{99}\small
+\subsection{Conclusion}
+
+Oscillatory readings can tell a solid from a slow liquid only as far as one is willing to exclude slow modes, and we have computed exactly how far. The best frequencies crowd at the lowest accessible one, in a pattern that does not depend on the material or the instrument and is shared by every smooth measurement of the class in Section~\ref{uni}. Beyond that pattern there is a limit that no sweep can pass: a power of the reading error with an explicit exponent, which is small as soon as the slowest admissible mode is much slower than the lowest frequency.
+
+\ack
+\todo{Funding: grant numbers, or ``This research received no specific grant from any funding agency.''} \todo{Thanks to the external reader of the manuscript, by name and with their permission.}
+
+\emph{AI disclosure statement.} During the preparation of this manuscript, the authors used Claude Code (Anthropic) \todo{version} and ChatGPT and Codex (OpenAI) \todo{versions} to support the development of the results and of their proofs, the search of the literature, the writing of the software and of the Lean formalisation, the numerical experiments, and the drafting and editing of the text and figures. The outputs were verified by the formal proofs of~\ref{lean}, by the independent computations of Section~\ref{num}, and \todo{authors to describe their own checks}. \todo{To be confirmed by all authors: The authors have checked and critically assessed all AI-assisted outputs and take full responsibility for the content of this manuscript.}
+
+\section*{Data availability statement}
+The data that support the findings of this study are openly available at the following URL/DOI: \url{https://github.com/untiojovial/BO_Big} \todo{replace by the DOI of an archived release}. The repository contains the software, the numerical results and the Lean proofs. The measurements on real melts are third-party data, available from \cite{reptate} (polyisoprene, from \cite{auhl}) and \cite{pla} (poly(lactic acid)).
+
+\section*{Conflict of interest}
+\todo{To be confirmed by all authors: The authors declare no conflict of interest.}
+
+\appendix
+\section{A related classical problem: Richardson extrapolation}\label{rich}
+
+Extrapolating a function to $0$ by the polynomial through its values at $1\le x_0<\dots<x_{n-1}$ multiplies data errors by
+$\Lambda(x)=\sum_j\gamma_j$, $\gamma_j=\prod_{k\ne j}\bigl|\frac{x_k}{x_k-x_j}\bigr|$, and has a truncation error proportional to $\prod_jx_j$. In quantum
+error mitigation, Krebsbach, Trauzettel and Calzona \cite{ktc} proposed the nodes $z_j$ below. They showed that $z$ is a critical point up to an
+identity which ``has not been achieved analytically for arbitrary $n$'' (checked numerically for $n\le1000$), and noted that other minima might exist. The
+identity is the one in the proof of Lemma~\ref{lemma}, and convexity settles the rest.
+
+The result, however, is not new. Huber \cite{huber} asked for the $n$ points in $(0,\infty)$ and the linear predictor of $f(-1)$ that minimise the maximal mean squared error over all $f$ with $|f^{(n)}|$ bounded, and found Chebyshev points; Huang and Studden \cite{hs} corrected his proof (we rely on the account in \cite{wiens}). After the shift $x\mapsto x+1$ the worst
+bias is proportional to $\prod x_j$ and the least standard error to $\Lambda(x)$, so this is the same trade-off. We include the theorem because its proof is short and formally verified, and because \cite{ktc} does not mention this work.
+
+\begin{theorem}\label{richthm}
+Let $n\ge1$, $s>0$ and $z_j=1+s\bigl(1-\cos\frac{j\pi}n\bigr)$, $j=0,\dots,n-1$. If $1\le x_0<\dots<x_{n-1}$ and $\Lambda(x)\le\Lambda(z)$, then
+$\prod_jx_j\ge\prod_jz_j$, with equality only for $x=z$.
+\end{theorem}
+\begin{proof}
+Put $y_j=\log x_j$. Then $\log\bigl|\frac{x_k}{x_k-x_j}\bigr|=\frac{y_k-y_j}2-\log\bigl(2\sinh\frac{|y_k-y_j|}2\bigr)$ is a strictly convex function of
+$y_k-y_j$ on each side of $0$, so $\Lambda$ is convex in $y$, strictly in every direction that changes a difference. Moreover
+\[
+\frac{\partial\Lambda}{\partial y_k}=-\sum_{j\ne k}\frac{x_j\gamma_j+x_k\gamma_k}{x_k-x_j},\qquad x_j\gamma_j=\Bigl(\prod_ix_i\Bigr)\prod_{k\ne j}|x_j-x_k|^{-1}.
+\]
+At $x=z$ this is $\prod_iz_i$ times the derivative of $D$ in Lemma~\ref{lemma} at the pattern with $s_*=s$, which equals $-2^{n-1}s^{-n}$ for every
+$k\ge1$. So $\partial\Lambda/\partial y_k=-\kappa$ with $\kappa>0$ for $k\ge1$ and, since $\Lambda(tx)=\Lambda(x)$, $\partial\Lambda/\partial y_0=(n-1)\kappa$. By convexity,
+\[
+\Lambda(x)\ \ge\ \Lambda(z)-\kappa\Bigl(\sum_jy_j-\sum_j\log z_j\Bigr)+n\kappa\,y_0 .
+\]
+As $y_0\ge0$ and $\Lambda(x)\le\Lambda(z)$, the claim follows. Equality forces $y_0=0$ and all differences equal to those of $\log z$.
+\end{proof}
+
+\section{What has been verified formally}\label{lean}
+
+The statements in Table~\ref{tab} are proved in Lean~4 with Mathlib, for all $n$ and, where measures occur, for all probability measures. The proofs use only the three standard axioms of Lean and contain no gaps. The names refer to the namespace \texttt{RheoOED} of the repository.
+
+\begin{table}[ht]
+\caption{Correspondence between the paper and the formal proofs.}\label{tab}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.44\textwidth}>{\raggedright\arraybackslash}p{.53\textwidth}@{}}
+\toprule
+Statement & Lean \\
+\midrule
+Theorem~\ref{dual}: optimality of the affine rule, up to some positive noise level & \texttt{affine\_rule\_optimal}\\
+Theorem~\ref{closed}, calibrated case, with attainment & \texttt{closed\_form}\\
+Exact example of Section~\ref{nf} & \texttt{readings\_equal}, \texttt{every\_estimator\_errs}\\
+Theorem~\ref{noise}, with some positive threshold & \texttt{exact\_ambiguity}\\
+Lemma~\ref{lemma}, with uniqueness, and its weights & \texttt{optimal\_pattern}, \texttt{pattern\_shares}\\
+Theorem~\ref{law}, with $A$ and $B$ as in \eqref{AB} & \texttt{small\_noise\_value}, \texttt{small\_noise\_design}\\
+Corollary~\ref{equal} & \texttt{equal\_gaps}, \texttt{equalRatio\_values}, \texttt{equalRatio\_lt}, \texttt{equalRatio\_tendsto}\\
+Corollary~\ref{rep}, with fractions and with whole numbers of readings & \texttt{random\_errors\_value}, \texttt{random\_errors\_design}, \texttt{randomWidth\_eq}, \texttt{random\_counts\_value}, \texttt{random\_counts\_design}\\
+Theorem~\ref{unithm}, for finitely many real components & \texttt{universal\_value}, \texttt{universal\_design}\\
+Theorem~\ref{relax} & \texttt{prediction}, \texttt{permanent\_part}\\
+Theorem~\ref{limthm} & \texttt{fundamental\_limit}, \texttt{frequencies\_needed}, \texttt{limit\_exponent}\\
+Theorem~\ref{richthm}, with uniqueness & \texttt{tilted\_chebyshev\_optimal}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The asymptotic laws are stated as bounds for all designs that the pattern attains up to $o(1)$, together with the convergence of all optimal and nearly optimal designs. The following is \emph{not} formalised: Theorem~\ref{dual} for large $\eps$, the uncalibrated formula of Theorem~\ref{closed}, the explicit value of $\eps^*$, the existence of an optimal design in Theorem~\ref{law}, Corollaries~\ref{cor} and~\ref{why}, the remark on the scope of the pattern, and, in Theorem~\ref{limthm}, the value of $C$ and the closed form \eqref{design}.
+
+Mathlib has no Jacobi elliptic functions, so the formal proof of Theorem~\ref{limthm} replaces $B$ and $G$ by products of iterated Landen steps, one for each binary digit of $n$; the frequencies are then obtained from the zeros in the same way, with an unspecified constant. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
+$P_n$ defined by adding the phases $\arccos\frac{\sqrt{a^2+\om^2}(b-r)-\sqrt{b^2+\om^2}(r-a)}{(b-a)\sqrt{r^2+\om^2}}$, the function $\frac12(1+T)=P_n^2/\prod_j(r^2+\om_j^2)$ is a squared cosine on $[a,b]$ and
+$\cosh^2H$ at $0$. The formal proof of Theorem~\ref{law} checks (N) and (M) of Theorem~\ref{unithm} with all frequencies merged at $\wm$, where $T=\cos(2n\arccos\cdot)$ is a Chebyshev polynomial in $2\cos^2-1$ of one phase; it finds $\Gamma$ from the numerator of $T$ at $r=-i\wm$, and $A$ by comparing the law at $\eps=0$ with Theorem~\ref{closed}.
+
+
+\section*{References}
+\begin{thebibliography}{99}
+\bibitem{alex} A. Alexanderian, Optimal experimental design for infinite-dimensional Bayesian inverse problems governed by PDEs: a review, \emph{Inverse Problems} 37 (2021) 043001.
 \bibitem{auhl} D. Auhl, J. Ram\'irez, A. E. Likhtman, P. Chambon, C. Fernyhough, Linear and nonlinear shear flow behavior of monodisperse polyisoprene melts with a large range of molecular weights, \emph{J. Rheol.} 52 (2008) 801--835.
+\bibitem{bw} H. A. Barnes, K. Walters, The yield stress myth?, \emph{Rheol. Acta} 24 (1985) 323--326.
 \bibitem{bez} P. Borwein, T. Erd\'elyi, J. Zhang, Chebyshev polynomials and Markov--Bernstein type inequalities for rational spaces, \emph{J. London Math. Soc.} 50 (1994) 501--519.
 \bibitem{reptate} V. A. H. Boudara, D. J. Read, J. Ram\'irez, RepTate rheology software: toolkit for the analysis of theories and experiments, \emph{J. Rheol.} 64 (2020) 709--722.
+\bibitem{da} A. R. Davies, R. S. Anderssen, Sampling localization in determining the relaxation spectrum, \emph{J. Non-Newtonian Fluid Mech.} 73 (1997) 163--179.
 \bibitem{dt} L. Demanet, A. Townsend, Stable extrapolation of analytic functions, \emph{Found. Comput. Math.} 19 (2019) 297--331.
 \bibitem{donoho} D. L. Donoho, Statistical estimation and optimal recovery, \emph{Ann. Statist.} 22 (1994) 238--270.
-\bibitem{ef} M. Ettehad, S. Foucart, Instances of computational optimal recovery: dealing with observation errors, arXiv:2004.00192.
+\bibitem{ef} M. Ettehad, S. Foucart, Instances of computational optimal recovery: dealing with observation errors, \emph{SIAM/ASA J. Uncertain. Quantif.} 9 (2021) 1438--1456.
 \bibitem{eml} D. Eyre, G. W. Milton, R. S. Lakes, Bounds for interpolating complex effective moduli of viscoelastic materials from measured data, \emph{Rheol. Acta} 41 (2002) 461--470.
 \bibitem{grab} Y. Grabovsky, Reconstructing Stieltjes functions from their approximate values: a search for a needle in a haystack, \emph{SIAM J. Appl. Math.} 82 (2022) 1135--1166.
+\bibitem{go} Y. Grabovsky, N. Hovsepyan, Optimal error estimates for analytic continuation in the upper half-plane, \emph{Comm. Pure Appl. Math.} 74 (2021) 140--171.
+\bibitem{feas} Y. Grabovsky, N. Hovsepyan, On the feasibility of extrapolation of the complex electromagnetic permittivity function using Kramers--Kronig relations, \emph{SIAM J. Math. Anal.} 53 (2021) 6993--7023.
 \bibitem{gh} Y. Grabovsky, N. Hovsepyan, Explicit power laws in analytic continuation problems via reproducing kernel Hilbert spaces, \emph{Inverse Problems} 36 (2020) 035001.
+\bibitem{hht} E. Haber, L. Horesh, L. Tenorio, Numerical methods for experimental design of large-scale linear ill-posed inverse problems, \emph{Inverse Problems} 24 (2008) 055012.
 \bibitem{hl} P. G. Hoel, A. Levine, Optimal spacing and weighting in polynomial prediction, \emph{Ann. Math. Statist.} 35 (1964) 1553--1560.
+\bibitem{hw} J. Honerkamp, J. Weese, Determination of the relaxation spectrum by a regularization method, \emph{Macromolecules} 22 (1989) 4372--4377.
+\bibitem{hov} N. Hovsepyan, On the optimal analytic continuation from discrete data, arXiv:2106.01471 (2021).
 \bibitem{hs} M.-N. L. Huang, W. J. Studden, Model robust extrapolation designs, \emph{J. Statist. Plann. Inference} 18 (1988) 1--24.
 \bibitem{huber} P. J. Huber, Robustness and designs, in: J. N. Srivastava (ed.), \emph{A Survey of Statistical Design and Linear Models}, North-Holland, 1975, 287--303.
 \bibitem{ktc} M. Krebsbach, B. Trauzettel, A. Calzona, Optimization of Richardson extrapolation for quantum error mitigation, \emph{Phys. Rev. A} 106 (2022) 062436; arXiv:2201.08080.
-\bibitem{mmp} O. Mattei, G. W. Milton, M. Putinar, An extremal problem arising in the dynamics of two-phase materials that directly reveals information about the internal geometry, \emph{Comm. Pure Appl. Math.}; arXiv:2007.13964.
+\bibitem{mmp} O. Mattei, G. W. Milton, M. Putinar, An extremal problem arising in the dynamics of two-phase materials that directly reveals information about the internal geometry, \emph{Comm. Pure Appl. Math.} 76 (2023) 2372--2409.
 \bibitem{mem} G. W. Milton, D. J. Eyre, J. V. Mantese, Finite frequency range Kramers--Kronig relations: bounds on the dispersion, \emph{Phys. Rev. Lett.} 79 (1997) 3062--3065.
 \bibitem{pla} P. Bacova, K. Peponaki, D. Vlassopoulos, Linear rheology measurements: dynamic strain sweep and dynamic frequency sweep of two commercial samples of poly(lactic acid), Zenodo (2025), record 17288444, CC-BY 4.0.
+\bibitem{reiner} M. Reiner, The Deborah number, \emph{Physics Today} 17(1) (1964) 62.
 \bibitem{rivlin} T. J. Rivlin, Optimally stable Lagrangian numerical differentiation, \emph{SIAM J. Numer. Anal.} 12 (1975) 712--725.
 \bibitem{salzer} H. E. Salzer, Optimal points for numerical differentiation, \emph{Numer. Math.} 2 (1960) 214--227.
 \bibitem{spr} M. C. Spruill, Optimal designs for minimax extrapolation, \emph{J. Multivariate Anal.} 15 (1984) 52--62.
 \bibitem{tref} L. N. Trefethen, Quantifying the ill-conditioning of analytic continuation, \emph{BIT Numer. Math.} 60 (2020) 901--915.
-\bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} 285 (2025) 109817.
+\bibitem{wang} C. Wang, K. Anupam, C. Kasbergen, S. Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} 285 (2025) 109817.
 \bibitem{wiens} D. P. Wiens, Robustness of design, in: A. Dean et al. (eds.), \emph{Handbook of Design and Analysis of Experiments}, Chapman \& Hall/CRC, 2015, ch.~20.
+\bibitem{wc} H. H. Winter, F. Chambon, Analysis of linear viscoelasticity of a crosslinking polymer at the gel point, \emph{J. Rheol.} 30 (1986) 367--382.
 \end{thebibliography}
 \end{document}

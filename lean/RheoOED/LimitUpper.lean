@@ -1,7 +1,7 @@
 import RheoOED.PullBack
 import RheoOED.SlitBlaschke
 /-!
-# Theorem 14 (ii): the optimal design
+# Theorem 13 (ii): the optimal design
 -/
 open Real Finset
 namespace RheoOED
@@ -13,7 +13,7 @@ theorem limGamma_mem {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) :
   have V := slitV_pos c0 (ch.trans h1)
   exact ⟨eg ▸ this.1, eg ▸ this.2, by rw [eM]; positivity⟩
 
-/-- **Theorem 14 (ii).** `⌈M log (1/ε)⌉` frequencies above `w` reach `C ε^γ`, without any further
+/-- **Theorem 13 (ii).** `⌈M log (1/ε)⌉` frequencies above `w` reach `C ε^γ`, without any further
 factor. -/
 theorem design_limit {a b w : ℝ} (ha : 0 < a) (hab : a < b) (hw : 0 < w) :
     ∃ C : ℝ, 0 < C ∧ ∀ ε, 0 < ε → ε ≤ 1 / 2 →

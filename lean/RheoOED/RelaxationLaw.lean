@@ -1,7 +1,7 @@
 import RheoOED.Relaxation
 
 /-!
-# Optimal times of a relaxation test: final statements (Theorem 13)
+# Optimal times of a relaxation test: final statements (Theorem 12)
 -/
 
 open Finset MeasureTheory
@@ -19,7 +19,7 @@ theorem gap_eq (M ε : ℝ) (m j : ℕ) : 2 * (ε / M) ^ (1 / ((m : ℝ) + 1)) *
   unfold timeGap
   rw [h, Real.cos_two_mul, Real.cos_sq']; ring
 
-/-- The conclusion of Theorem 13 for a set `X` of rates, a target `f`, latest time `τ` and `n = m+1`
+/-- The conclusion of Theorem 12 for a set `X` of rates, a target `f`, latest time `τ` and `n = m+1`
 readings: `p` is the best rule using `G(τ)` and its first `m` derivatives, `E` its error, `M` the
 modulus of the moment and `κ` that of the last coefficient. The smallest ambiguity is
 `2E + 2 n κ M (ε/M)^{1/n} (1+o(1))`, the times `τ - 4(ε/M)^{1/n} sin²(jπ/2n)` attain it, and the times of
@@ -114,13 +114,13 @@ theorem Target.law {X : Set ℝ} {f : ℝ → ℝ} {τ : ℝ} (T : Target X f τ
       rw [← Real.mul_rpow hε.le (by positivity)]; congr 1; ring
     rw [e2]; field_simp; ring
 
-/-- **Theorem 13, prediction.** Rates in `[a,b]`, `n = m+1` readings at times in `[τ-η, τ]`, target
+/-- **Theorem 12, prediction.** Rates in `[a,b]`, `n = m+1` readings at times in `[τ-η, τ]`, target
 `G(T) = ∫ e^{-Tx} dμ` with `T > τ`. -/
 theorem prediction {a b T τ η : ℝ} (hab : a < b) (hτ : 0 < τ) (hT : τ < T) (hη : 0 < η) (hητ : η ≤ τ) (m : ℕ) :
     OptimalTimes (Set.Icc a b) (fun x => Real.exp (-(T * x))) τ η m :=
   (target_exp hab hτ hT).law hτ hη hητ m
 
-/-- **Theorem 13, permanent part.** Rates `0` or in `[a,b]`, `a > 0`, target `μ({0})`. -/
+/-- **Theorem 12, permanent part.** Rates `0` or in `[a,b]`, `a > 0`, target `μ({0})`. -/
 theorem permanent_part {a b τ η : ℝ} (ha : 0 < a) (hab : a < b) (hτ : 0 < τ) (hη : 0 < η) (hητ : η ≤ τ) (m : ℕ) :
     OptimalTimes ({0} ∪ Set.Icc a b) (fun x => if x = 0 then 1 else 0) τ η m :=
   (target_ind ha hab hτ).law hτ hη hητ m

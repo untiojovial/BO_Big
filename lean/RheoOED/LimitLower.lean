@@ -2,7 +2,7 @@ import RheoOED.LowerPair
 import RheoOED.GammaMono
 import RheoOED.Count
 /-!
-# Theorem 14 (i), lower half
+# Theorem 13 (i), lower half
 -/
 open Real Finset
 namespace RheoOED

@@ -1,7 +1,7 @@
 import RheoOED.Geometry
 import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 /-!
-# Theorem 14 (iv): the limit `b → ∞`
+# Theorem 13 (iv): the limit `b → ∞`
 -/
 open Real Set Filter Topology
 namespace RheoOED
@@ -71,7 +71,7 @@ theorem tq_lim (w : ℝ) : Tendsto (fun b => tq b w) atTop (𝓝 1) := by
   have : b ^ 2 + w ^ 2 = b ^ 2 * (1 + (w / b) ^ 2) := by field_simp
   rw [this, sqrt_mul (sq_nonneg b), sqrt_sq hb.le]
 
-/-- **Theorem 14 (iv), second half.** `γ → γ_∞` as `b → ∞`. -/
+/-- **Theorem 13 (iv), second half.** `γ → γ_∞` as `b → ∞`. -/
 theorem limGamma_tendsto {a w : ℝ} (ha : 0 < a) (hw : 0 < w) :
     Tendsto (fun b => limGamma a b w) atTop (𝓝 (limGammaInf a w)) := by
   have T := tq_lim w

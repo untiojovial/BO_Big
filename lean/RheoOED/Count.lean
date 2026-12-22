@@ -1,6 +1,6 @@
 import RheoOED.Ambiguity
 /-!
-# The ambiguity of a set of frequencies, and Theorem 14 (iii)
+# The ambiguity of a set of frequencies, and Theorem 13 (iii)
 -/
 open MeasureTheory Finset
 namespace RheoOED

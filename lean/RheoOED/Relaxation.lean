@@ -1,7 +1,7 @@
 import RheoOED.Target
 
 /-!
-# Optimal times of a relaxation test (Theorem 13)
+# Optimal times of a relaxation test (Theorem 12)
 
 A relaxation test reads `G(t) = ∫ e^{-xt} dμ(x)` at `n` times not later than `τ`. Two targets:
 * `prediction`: the value `G(T)` at a later time `T > τ`, for rates in `[a,b]`;

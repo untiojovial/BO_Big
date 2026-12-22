@@ -2,7 +2,7 @@ import RheoOED.LowerCirc
 import RheoOED.LowerPoint
 import RheoOED.PairMeasure
 /-!
-# Theorem 14 (i), lower half: two materials that no frequency above `w` tells apart
+# Theorem 13 (i), lower half: two materials that no frequency above `w` tells apart
 -/
 open Real MeasureTheory
 namespace RheoOED

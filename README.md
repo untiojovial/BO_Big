@@ -3,7 +3,8 @@
 Cuánto se puede saber, midiendo G′ y G″ a unas pocas frecuencias, sobre la fracción de rigidez que un
 material conserva para siempre (θ), y qué frecuencias conviene medir.
 
-- **Artículo (inglés, con demostraciones):** [`paper/main.pdf`](paper/main.pdf)
+- **Artículo (inglés, con demostraciones):** [`paper/main.pdf`](paper/main.pdf), preparado para la revista *Inverse Problems*.
+  Lo que falta antes de enviarlo está en [`paper/ENVIO.md`](paper/ENVIO.md)
 - **Código:** `src/rheo_oed/` · **Experimentos:** `experiments/` · **Resultados:** `results/`
 
 ## Resultados
@@ -51,9 +52,11 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 | Resultado | Situación |
 |---|---|
 | Patrón sin²(jπ/2n) y reparto de repeticiones | **No es nuevo.** Krebsbach, Trauzettel y Calzona, *Phys. Rev. A* 106, 062436 (2022) |
-| Que ese patrón es óptimo para extrapolar (teorema 10) | **No es nuevo.** Huber (1975), con la demostración corregida por Huang y Studden (1988), según el capítulo de Wiens (2015). Solo se aporta una demostración corta y su verificación en Lean |
+| Que ese patrón es óptimo para extrapolar (teorema 14) | **No es nuevo.** Huber (1975), con la demostración corregida por Huang y Studden (1988), según el capítulo de Wiens (2015). Solo se aporta una demostración corta y su verificación en Lean |
 | Acotar módulos a partir de datos ya medidos | **No es nuevo:** Eyre, Milton y Lakes, *Rheol. Acta* 41 (2002) 461–470 |
-| Que el error de extrapolar siga una potencia de ε | **No es nuevo** como fenómeno: Demanet y Townsend (2019), Trefethen (2020), Grabovsky y Hovsepyan (2020) |
+| Que el error de extrapolar siga una potencia de ε | **No es nuevo** como fenómeno: Demanet y Townsend (2019), Trefethen (2020), Grabovsky y Hovsepyan (2020, 2021) |
+| Que exigir espectros positivos no mejore ese exponente | **No es nuevo:** Grabovsky y Hovsepyan, *SIAM J. Math. Anal.* 53 (2021) 6993–7023, para permitividades |
+| Que la corrección por ruido empiece siendo lineal | **No es nuevo** en espacios de Hilbert: Hovsepyan (2021). Aquí es exacta hasta un umbral, para medidas positivas |
 | Fórmula `sech²` y efecto exacto del ruido | No se han encontrado publicados |
 | Exponente γ explícito para espectros positivos, y número y posición de las frecuencias que lo alcanzan | No se han encontrado publicados |
 | Ley universal con escala `4(ε/\|m\|)^(1/n)`, y su aplicación a G* y a relajación | No se han encontrado publicadas |
@@ -101,16 +104,17 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 6 (frecuencias óptimas con poco ruido): valor mínimo, con A y B explícitas, y diseños óptimos o casi óptimos (que exista un óptimo exacto no se formaliza) | `small_noise_value`, `small_noise_design` |
 | Corolario 7 (separaciones iguales): cuánto se pierde, los valores para n = 3, 4, 5, siempre menos de e/2 y límite e/2 | `equal_gaps`, `equalRatio_values`, `equalRatio_lt`, `equalRatio_tendsto` |
 | Corolario 8 (errores al azar y repeticiones): anchura mínima, frecuencias y reparto óptimos, y error típico al repetir | `random_errors_value`, `random_errors_design`, `randomWidth_eq` |
-| Teorema 10, con unicidad | `tilted_chebyshev_optimal` |
-| Teorema 11 (ley universal): valor mínimo y diseños óptimos | `universal_value`, `universal_design` |
-| Teorema 13 (relajación): predicción de G(T) y parte permanente | `prediction`, `permanent_part` |
-| Teorema 14 (i) y (ii): el orden `ε^γ`, y que lo alcanzan `⌈M·log(1/ε)⌉` frecuencias | `fundamental_limit` |
-| Teorema 14 (iii): frecuencias necesarias | `frequencies_needed` |
-| Teorema 14 (iv): γ baja con b, su límite y su tamaño para a pequeña | `limit_exponent` |
-| Ejemplo exacto de la sección 2 | `readings_equal`, `every_estimator_errs` |
+| Corolario 8 con números enteros de lecturas, cuando su total crece | `random_counts_value`, `random_counts_design` |
+| Teorema 10 (ley universal): valor mínimo y diseños óptimos | `universal_value`, `universal_design` |
+| Teorema 12 (relajación): predicción de G(T) y parte permanente | `prediction`, `permanent_part` |
+| Teorema 13 (i) y (ii): el orden `ε^γ`, y que lo alcanzan `⌈M·log(1/ε)⌉` frecuencias | `fundamental_limit` |
+| Teorema 13 (iii): frecuencias necesarias | `frequencies_needed` |
+| Teorema 13 (iv): γ baja con b, su límite y su tamaño para a pequeña | `limit_exponent` |
+| Teorema 14, con unicidad | `tilted_chebyshev_optimal` |
+| Ejemplo exacto de la sección 3 | `readings_equal`, `every_estimator_errs` |
 
 **No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral ni
-que exista un diseño óptimo exacto. Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
+que exista un diseño óptimo exacto. Del teorema 13 faltan el valor de la constante C y la fórmula cerrada
 del diseño: Mathlib no tiene funciones elípticas de Jacobi, así que la demostración formal usa pasos de Landen y una constante sin explicitar.
 
 ```bash
@@ -119,7 +123,5 @@ cd lean && lake exe cache get && lake build   # necesita elan; descarga Mathlib 
 
 ## Pendiente
 
-- Leer los seis trabajos clásicos citados en «Novedad», que no se han podido abrir desde aquí.
-- Revisión de las demostraciones por un matemático ajeno al proyecto.
+- Lo que indica [`paper/ENVIO.md`](paper/ENVIO.md): autores, declaraciones, licencia y lectura de los seis trabajos clásicos citados en «Novedad».
 - Ensayo propio: una red entrecruzada y un fundido con meseta parecida.
-- Autoría del artículo (ahora hay un hueco).
