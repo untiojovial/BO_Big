@@ -53,3 +53,13 @@ def optimal_value(n, w0, a, b, eps, ref=None):
     """d_n + n A^(1-1/n) (2^(n-1) B eps)^(1/n)."""
     d, A, _ = constants(n, w0, a, b, ref)
     return d + n * A * scale(n, w0, a, b, eps, ref)
+
+
+def richardson_nodes(n, s):
+    """1 + s (1 - cos(j pi/n)): the nodes of Krebsbach, Trauzettel and Calzona (2022), optimal by Theorem 10."""
+    return [1 + mpf(s) * t for t in spacing(n)]
+
+
+def amplification(x):
+    """Sum of the absolute Lagrange coefficients of the extrapolation from the nodes x to 0."""
+    return mp.fsum(abs(mp.fprod(xk / (xk - xj) for k, xk in enumerate(x) if k != j)) for j, xj in enumerate(x))

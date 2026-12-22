@@ -40,12 +40,14 @@ holds when the instantaneous modulus is unknown. (ii) With reading error $\eps$ 
 \emph{exactly} affine in $\eps$ up to a computable threshold. (iii) As $\eps\to0$ the optimal
 frequencies obey a closed-form law: $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$, the extrema of the
 Chebyshev polynomial $T_n$ with one endpoint removed, and the excess ambiguity is
-$nA^{1-1/n}(2^{n-1}B\eps)^{1/n}$ with explicit $A,B$. For three frequencies the gaps are in ratio
-$1:2$. (iv) The law is asymptotic. At $1\%$ error the ambiguity is governed by $\wm/a$, and even a
+$nA^{1-1/n}(2^{n-1}B\eps)^{1/n}$ with explicit $A,B$. The same nodes were proposed in 2022 for Richardson
+extrapolation in quantum error mitigation, where their optimality was left partly numerical; we prove that they are the
+unique global optimum there as well. (iv) The law is asymptotic. At $1\%$ error the ambiguity is governed by $\wm/a$, and even a
 dense sweep leaves $84\%$ ambiguity when $\wm=10a$; at $0.1\%$ error three well-placed frequencies come
 within $0.2$ percentage points of a dense sweep. (v) If no lower rate can be justified, $\theta$ cannot be certified, but
 the stiffness $G(T)$ at a finite horizon can: at $1\%$ error, up to $T\approx2/\wm$. Sweeps of polyisoprene and
-poly(lactic acid) illustrate the limits.
+poly(lactic acid) illustrate the limits. Results (i) (calibrated case), (ii), the optimality of the pattern for every $n$ and the
+extrapolation theorem are machine-checked in Lean~4.
 \end{abstract}
 
 \section{Problem}
@@ -245,6 +247,8 @@ $\sum\delta_j=(n-1)s$, because $\sum_{j=0}^{n-1}\cos(j\pi/n)=1$. Minimising $A(n
 and $\min F=nAs_*$; at $s=s_*$ the common ratio has the required size. The weights follow from
 $U_{n-1}'(y_j)=(-1)^{j+1}n/\sin^2(j\pi/n)$ and $U_{n-1}(1)=n$.
 \end{proof}
+The pattern and its weights are not new: they are the small-spacing limit of the ``tilted Chebyshev nodes'' of
+\cite{ktc}; see Section~\ref{rich}. What is new here is the proof, and the reduction of the rheometric problem to this one (Theorem~\ref{law}).
 
 \begin{theorem}[Optimal frequencies at small noise]\label{law}
 Fix $n\ge2$, $0<a<b$ and a band $[\wm,\om_{\max}]$ with $\om_{\max}>\wm$. As $\eps\to0$,
@@ -322,6 +326,32 @@ Euclidean error is bounded and repetitions are equal, $D$ becomes $(\sum_j\prod_
 three-frequency ratio is numerically $1.833$ instead of $2$.
 \end{remark}
 
+\section{Consequence: optimal nodes for Richardson extrapolation}\label{rich}
+
+Extrapolating a function to $0$ by the polynomial through its values at $1\le x_0<\dots<x_{n-1}$ multiplies data errors by
+$\Lambda(x)=\sum_j\gamma_j$, $\gamma_j=\prod_{k\ne j}\bigl|\frac{x_k}{x_k-x_j}\bigr|$, and has a truncation error proportional to $\prod_jx_j$. In quantum
+error mitigation, Krebsbach, Trauzettel and Calzona \cite{ktc} proposed the nodes $z_j$ below. They showed that $z$ is a critical point up to an
+identity which ``has not been achieved analytically for arbitrary $n$'' (checked numerically for $n\le1000$), and noted that other minima might exist. The
+identity is the one in the proof of Lemma~\ref{lemma}, and convexity settles the rest.
+
+\begin{theorem}\label{richthm}
+Let $n\ge1$, $s>0$ and $z_j=1+s\bigl(1-\cos\frac{j\pi}n\bigr)$, $j=0,\dots,n-1$. If $1\le x_0<\dots<x_{n-1}$ and $\Lambda(x)\le\Lambda(z)$, then
+$\prod_jx_j\ge\prod_jz_j$, with equality only for $x=z$.
+\end{theorem}
+\begin{proof}
+Put $y_j=\log x_j$. Then $\log\bigl|\frac{x_k}{x_k-x_j}\bigr|=\frac{y_k-y_j}2-\log\bigl(2\sinh\frac{|y_k-y_j|}2\bigr)$ is a strictly convex function of
+$y_k-y_j$ on each side of $0$, so $\Lambda$ is convex in $y$, strictly in every direction that changes a difference. Moreover
+\[
+\frac{\partial\Lambda}{\partial y_k}=-\sum_{j\ne k}\frac{x_j\gamma_j+x_k\gamma_k}{x_k-x_j},\qquad x_j\gamma_j=\Bigl(\prod_ix_i\Bigr)\prod_{k\ne j}|x_j-x_k|^{-1}.
+\]
+At $x=z$ this is $\prod_iz_i$ times the derivative of $D$ in Lemma~\ref{lemma} at the pattern with $s_*=s$, which equals $-2^{n-1}s^{-n}$ for every
+$k\ge1$. So $\partial\Lambda/\partial y_k=-\kappa$ with $\kappa>0$ for $k\ge1$ and, since $\Lambda(tx)=\Lambda(x)$, $\partial\Lambda/\partial y_0=(n-1)\kappa$. By convexity,
+\[
+\Lambda(x)\ \ge\ \Lambda(z)-\kappa\Bigl(\sum_jy_j-\sum_j\log z_j\Bigr)+n\kappa\,y_0 .
+\]
+As $y_0\ge0$ and $\Lambda(x)\le\Lambda(z)$, the claim follows. Equality forces $y_0=0$ and all differences equal to those of $\log z$.
+\end{proof}
+
 \section{Without a lower rate: finite horizons}\label{hor}
 
 If $a$ cannot be justified, take rates in $[0,b]$. Then $\Delta_\eps(W)=1$ for every $\eps\ge0$: $h\to0$ as $a\to0$, and with $\eps>0$ a single slow mode already imitates a spring. A
@@ -341,8 +371,14 @@ function were evaluated with 60 digits: the closed form matches the primal value
 dual identities to $2\cdot10^{-35}$. In the 27 calibrated designs with $\eps^*>2\cdot10^{-4}$, Theorem~\ref{noise} at $0.9\,\eps^*$ lies inside
 independent linear-programming bounds of width below $7\cdot10^{-6}$. For $W=\{1,\frac32\}$, $a=\frac1{10}$, $b=10$,
 $\eps=10^{-3}$, exact rational arithmetic with Bernstein coefficients proves $\Delta_\eps\le0.5791277$; the formula gives $0.5791277$. A separately
-written program (rational primal and dual certificates) reproduces the values for $n=2,3$ to all digits printed. The exact example of Section~2, the resulting lower bound for every estimator, Lemma~\ref{lemma} for $n=3$ with uniqueness, and the
-Chebyshev identity behind it for every $n$ are checked in Lean~4 with Mathlib; the remaining proofs are not formalised.
+written program (rational primal and dual certificates) reproduces the values for $n=2,3$ to all digits printed. 
+
+\paragraph{Formal proofs.} The following are checked in Lean~4 with Mathlib, for all $n$ and all probability measures on $S$: the calibrated formula of
+Theorem~\ref{closed}, with attainment; Theorem~\ref{noise}, with some positive threshold; the optimality of the affine rule among all rules
+(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; and the exact example of Section~2. Not formalised: Theorem~\ref{dual} for large
+$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, and the limit in Theorem~\ref{law}. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
+$P_n$ defined by adding the phases $\arccos\frac{\sqrt{a^2+\om^2}(b-r)-\sqrt{b^2+\om^2}(r-a)}{(b-a)\sqrt{r^2+\om^2}}$, the function $\frac12(1+T)=P_n^2/\prod_j(r^2+\om_j^2)$ is a squared cosine on $[a,b]$ and
+$\cosh^2H$ at $0$.
 
 \paragraph{Law.} Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
 $\eps<\eps^*$ checked at every optimum) with the pattern. For $n=3$, $a=0.1\wm$, $b=100a$ the gap ratio is $2.386$, $2.076$, $2.016$,
@@ -387,15 +423,23 @@ changes during the test, for instance by crystallising, would produce; the data 
 
 \section{Relation to earlier work}
 
-Bounding a viscoelastic modulus at unmeasured frequencies from discrete data is not new: Eyre, Milton and
-Lakes \cite{eml} do it with Stieltjes-function bounds, following \cite{mem}; Grabovsky \cite{grab} gives certified reconstructions, and
-\cite{gh} worst-case power laws for continuation. Those works bound the unknown \emph{given data}; here the worst case over materials is
-computed \emph{before} measuring and then optimised over frequencies. The Chebyshev functions with prescribed poles behind
-Theorem~\ref{closed} are classical \cite{bez} and were used for composites in \cite{mmp}; optimality of affine rules is standard in optimal
-recovery \cite{donoho,ef}; Chebyshev points appear as optimal designs for polynomial extrapolation in Hoel and Levine
-\cite{hl}, where the response is polynomial in the design variable, whereas here the frequencies are the \emph{poles}. Frequency-range
-selection for rheological model fitting is studied in \cite{wang}. We have not found Theorems \ref{noise} and \ref{law}, or the
-uncalibrated formula, in the literature we searched; a systematic priority search is still needed.
+\emph{Bounds from data.} Bounding a viscoelastic modulus at unmeasured frequencies from discrete data is not new. Eyre, Milton and
+Lakes \cite{eml} do it with extremal rational functions, for relaxation models that include an equilibrium modulus, following \cite{mem}. Their bounds are
+computed \emph{given the data}; they recommend a few accurate readings, observe that with widely spaced data they diverge rapidly below the lowest frequency, and assess errors by Monte Carlo
+simulation, knowing no other method ``than by computation''. Grabovsky \cite{grab} gives certified reconstructions, and \cite{gh} worst-case power laws for continuation.
+Here the worst case over materials is computed \emph{before} measuring, in closed form, together with the exact effect of noise, and then optimised over frequencies.
+
+\emph{Extremal functions.} The Chebyshev functions with prescribed poles behind Theorem~\ref{closed} are classical \cite{bez}. Mattei, Milton and Putinar \cite{mmp}
+pose a close extremal problem for composites and work with explicit non-sharp estimates. Optimality of affine rules is standard in optimal recovery \cite{donoho,ef}.
+
+\emph{Optimal nodes.} Chebyshev points are optimal for polynomial extrapolation at fixed range (Hoel and Levine \cite{hl}), and nodes that minimise
+the noise amplification of numerical differentiation were studied by Salzer and Rivlin \cite{salzer,rivlin}. The pattern of Lemma~\ref{lemma}, including the allocation of
+repetitions, is due to Krebsbach, Trauzettel and Calzona \cite{ktc}; among the works citing them we found several that use the nodes and none that proves their optimality.
+In all these cases the nodes are sampling points of a polynomial; here the frequencies are the \emph{poles}, and Theorem~\ref{law} shows that the small-noise limit is the same.
+Frequency-range selection for rheological model fitting is studied in \cite{wang}.
+
+We have not found Theorems \ref{closed} (as a statement about materials), \ref{noise}, \ref{law} or \ref{richthm} in the literature. [Draft note, to be removed: \cite{salzer,rivlin,hl} have so far
+been consulted only through abstracts or titles and must be read before submission.]
 
 \section{Limitations}
 
@@ -416,9 +460,12 @@ similar plateau modulus is the natural next test.
 \bibitem{grab} Y. Grabovsky, Reconstructing Stieltjes functions from their approximate values: a search for a needle in a haystack, \emph{SIAM J. Appl. Math.} 82 (2022) 1135--1166.
 \bibitem{gh} Y. Grabovsky, N. Hovsepyan, Explicit power laws in analytic continuation problems via reproducing kernel Hilbert spaces, \emph{Inverse Problems} 36 (2020) 035001.
 \bibitem{hl} P. G. Hoel, A. Levine, Optimal spacing and weighting in polynomial prediction, \emph{Ann. Math. Statist.} 35 (1964) 1553--1560.
+\bibitem{ktc} M. Krebsbach, B. Trauzettel, A. Calzona, Optimization of Richardson extrapolation for quantum error mitigation, \emph{Phys. Rev. A} 106 (2022) 062436; arXiv:2201.08080.
 \bibitem{mmp} O. Mattei, G. W. Milton, M. Putinar, An extremal problem arising in the dynamics of two-phase materials that directly reveals information about the internal geometry, \emph{Comm. Pure Appl. Math.}; arXiv:2007.13964.
 \bibitem{mem} G. W. Milton, D. J. Eyre, J. V. Mantese, Finite frequency range Kramers--Kronig relations: bounds on the dispersion, \emph{Phys. Rev. Lett.} 79 (1997) 3062--3065.
 \bibitem{pla} P. Bacova, K. Peponaki, D. Vlassopoulos, Linear rheology measurements: dynamic strain sweep and dynamic frequency sweep of two commercial samples of poly(lactic acid), Zenodo (2025), record 17288444, CC-BY 4.0.
+\bibitem{rivlin} T. J. Rivlin, Optimally stable Lagrangian numerical differentiation, \emph{SIAM J. Numer. Anal.} 12 (1975) 712--725.
+\bibitem{salzer} H. E. Salzer, Optimal points for numerical differentiation, \emph{Numer. Math.} 2 (1960) 214--227.
 \bibitem{wang} Wang, Anupam, Kasbergen, Erkens, Frequency range optimization for linear viscoelastic characterization of Burger's model, \emph{Int. J. Mech. Sci.} 285 (2025) 109817.
 \end{thebibliography}
 \end{document}

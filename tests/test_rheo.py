@@ -2,7 +2,7 @@ from fractions import Fraction as F
 import numpy as np, pytest, sympy as sp
 from mpmath import mp, mpf
 from rheo_oed.extremal import Extremal, green
-from rheo_oed.law import spacing, allocation, constants, optimal_frequencies, optimal_value
+from rheo_oed.law import spacing, allocation, constants, optimal_frequencies, optimal_value, richardson_nodes, amplification
 from rheo_oed.bounds import ambiguity
 from rheo_oed.certificate import two_materials, readings, certify_upper
 
@@ -100,3 +100,18 @@ def test_published_example():
     A, B = two_materials([1, 2], [F(1, 10), F(2, 5), F(3, 2), F(4), F(10)])
     assert A[F(0)] == F(2574, 4831)
     assert readings(A, [F(1), F(2)]) == readings(B, [F(1), F(2)]) == [F(4019, 4831), F(710, 4831), F(8539, 9662), F(1127, 9662)]
+
+@pytest.mark.parametrize("n,s", [(2, 2), (3, .3), (4, 2), (6, 10)])
+def test_richardson_nodes_are_optimal(n, s):
+    """Rescale random competitors to the same amplification: their product of nodes is larger."""
+    z = richardson_nodes(n, s); L = amplification(z); best = mp.fprod(z); rng = np.random.default_rng(n)
+    for size in (1e-3, .1, 1):
+        for _ in range(10):
+            gaps = [mpf(float(v)) * (q - p) for v, p, q in zip(np.exp(size * rng.normal(size=n - 1)), z, z[1:])]
+            nodes = lambda c: [1 + c * mp.fsum(gaps[:j]) for j in range(n)]     # amplification decreases with c
+            lo, hi = mpf(10) ** -4, mpf(10) ** 4
+            for _ in range(70):
+                mid = mp.sqrt(lo * hi); lo, hi = (mid, hi) if amplification(nodes(mid)) > L else (lo, mid)
+            x = nodes(hi)
+            assert amplification(x) <= L and mp.fprod(x) >= best * (1 - mpf(10) ** -15)
+            if n > 2: assert mp.fprod(x) > best
