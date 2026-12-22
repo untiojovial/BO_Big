@@ -88,6 +88,18 @@ def test_rational_certificates():
     assert A[F(0)] < up < A[F(0)] + F(1, 10**5)
     assert certify_upper([1, 2], F(1, 10), 10, 0, r(e.c), [r(v) for v in e.g], r(e.E) - F(1, 1000)) is None
 
+@pytest.mark.parametrize("n,w,a,b", [(1, 1, .1, 10), (2, 3, 1, 2), (3, .2, 2, 7), (5, 1, .01, 100), (6, 5, 4, 5)])
+def test_constants_are_the_ones_proved_in_lean(n, w, a, b):
+    """freqA and freqB of lean/RheoOED/FreqSlope.lean and FreqCert.lean."""
+    w, a, b = mpf(w), mpf(a), mpf(b); h = green(w, a, b)
+    X, Y = mp.sqrt(a * a + w * w), mp.sqrt(b * b + w * w)
+    Q = 4 * (X * Y + a * b + w * w) * (a + 1j * w) * (b + 1j * w) / (b - a) ** 2
+    dh = a * b / (w * X * Y * mp.tanh(h))
+    d, A, B = constants(n, w, a, b)
+    assert abs(d * mp.cosh(n * h) ** 2 - 1) < 1e-20
+    assert abs(2 * d * mp.tanh(n * h) * dh / A - 1) < 1e-20
+    assert abs(d * (abs((Q**n).real) + abs((Q**n).imag)) / w ** (n + 1) / B - 1) < 1e-20
+
 @pytest.mark.parametrize("n", [3, 4, 5])
 def test_equal_gaps_lose_little(n):
     eps = mpf(10) ** -30; a, b = mpf(".1"), 10

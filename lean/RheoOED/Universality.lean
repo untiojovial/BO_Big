@@ -264,7 +264,7 @@ theorem universal_value (h : Nondegenerate η E f k c₀ c r σ) (hM : Concentra
         simp only [hy, one_mul, mm]
     unfold patternCost at this
     rw [mm, mul_one] at this; rw [← mul_assoc]; exact this
-  obtain ⟨s₁, s10, up⟩ := upper_law h hA.le ym y0 β0.le (θ := (m + 1) * A * τ) (by positivity)
+  obtain ⟨s₁, s10, up⟩ := upper_law h ym y0 β0.le (θ := (m + 1) * A * τ) (by positivity)
   obtain ⟨ε₀, e0, small⟩ := lawScale_small hA hB (Nat.succ_pos m) (u := min (min s₁ (η / 2)) (g / ((m + 1) * A)))
     (lt_min (lt_min s10 (by have := h.η0; positivity)) (by positivity))
   refine ⟨ε₀, e0, fun ε hε hεε => ?_⟩

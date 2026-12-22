@@ -96,7 +96,7 @@ theorem unif_deriv (h : Nondegenerate η E f k c₀ c r σ) {τ : ℝ} (hτ : 0 
   exact hw a x z ⟨hz.1, hz.2.trans (min_le_right _ _)⟩
     (by have := hz.2.trans (min_le_left _ _); have := hu a; linarith)
 
-theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) (hA : 0 ≤ slopeA k c r σ) {y : Fin (m + 1) → ℝ}
+theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) {y : Fin (m + 1) → ℝ}
     (hy : StrictMono y) (y0 : ∀ i, 0 ≤ y i) {β : ℝ} (hβ : 0 ≤ β) {θ : ℝ} (hθ : 0 < θ) :
     ∃ s₁ > 0, ∀ s, 0 < s → s ≤ s₁ → ambiguity f (fun a x => k a x 0) (fun j => s * y j) (β * s ^ (m + 1)) ≤
       2 * E + s * (slopeA k c r σ * ∑ i, y i + noiseB c * (β * ∑ i, nodeWeight y i) + θ) := by
@@ -126,7 +126,7 @@ theorem upper_law (h : Nondegenerate η E f k c₀ c r σ) (hA : 0 ≤ slopeA k 
   have Vc : Continuous V := continuous_const.mul ((limitRule_cont h b₀ b).add Nc)
   set e : X → ℝ := fun x => f x - limitRule c₀ c k x with he
   have ec : Continuous e := h.hf.sub (limitRule_cont h c₀ c)
-  obtain ⟨sa, sa0, hsa⟩ := perturb_max ec Vc h.E0 (U := Y * A / 2) (by positivity) h.err (fun x hx => by
+  obtain ⟨sa, sa0, hsa⟩ := perturb_max ec Vc h.E0 (U := Y * A / 2) h.err (fun x hx => by
     obtain ⟨i, rfl⟩ := h.ext x hx
     have e1 := h.err_at i
     have e2 := h.sg_sq i

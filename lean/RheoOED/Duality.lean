@@ -126,7 +126,7 @@ theorem exists_certificate [Nonempty Z] {f : Z → ℝ} (hf : Continuous f) {S :
     -- compactness argument
     obtain ⟨s, s0, E', hE', hs⟩ : ∃ s > 0, ∃ E' < E, ∀ z, |e z - s * v.1 z| ≤ E' := by
       have vc := hS _ v.2
-      obtain ⟨s₀, s0, hs⟩ := perturb_max ec (v := fun z => v.1 z - u / (2 * E ^ 2) * e z) (by fun_prop) E0 (U := 0) le_rfl h1
+      obtain ⟨s₀, s0, hs⟩ := perturb_max ec (v := fun z => v.1 z - u / (2 * E ^ 2) * e z) (by fun_prop) E0 (U := 0) h1
         (fun z hz => by
           have a := pos z hz
           have b : e z * e z = E ^ 2 := by rw [← abs_mul_abs_self, hz]; ring

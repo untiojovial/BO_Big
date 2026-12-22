@@ -10,7 +10,7 @@ namespace RheoOED
 /-- If the error `e` is at most `E`, and `v` has the right size where `|e| = E`, then `e - s v` is at
 most `E + s(U+τ)` for small `s`. -/
 theorem perturb_max {X : Type*} [TopologicalSpace X] [CompactSpace X] {e v : X → ℝ} (he : Continuous e)
-    (hv : Continuous v) {E U : ℝ} (hE : 0 < E) (hU : 0 ≤ U) (h1 : ∀ x, |e x| ≤ E)
+    (hv : Continuous v) {E U : ℝ} (hE : 0 < E) (h1 : ∀ x, |e x| ≤ E)
     (h2 : ∀ x, |e x| = E → -(e x * v x) ≤ E * U) {τ : ℝ} (hτ : 0 < τ) :
     ∃ s₀ > 0, ∀ s, 0 < s → s ≤ s₀ → ∀ x, |e x - s * v x| ≤ E + s * (U + τ) := by
   obtain ⟨V, hV⟩ := isCompact_univ.exists_bound_of_continuousOn hv.continuousOn
@@ -30,15 +30,19 @@ theorem perturb_max {X : Type*} [TopologicalSpace X] [CompactSpace X] {e v : X �
       · have a := h2 x l
         have b : E * (U + τ / 2) ≤ -(e x * v x) := hx
         nlinarith
-  refine ⟨min (γ / V') (E * τ / V' ^ 2), lt_min (by positivity) (by positivity), fun s s0 hs x => ?_⟩
-  have s1 : s * V' ≤ γ := by have := hs.trans (min_le_left _ _); rwa [le_div_iff₀ V0] at this
-  have s2 : s * V' ^ 2 ≤ E * τ := by have := hs.trans (min_le_right _ _); rwa [le_div_iff₀ (by positivity)] at this
-  have pos : 0 ≤ E + s * (U + τ) := by positivity
+  refine ⟨min (γ / (V' + |U|)) (min (E * τ / V' ^ 2) (E / (|U| + 1))), by positivity, fun s s0 hs x => ?_⟩
+  have s1 : s * (V' + |U|) ≤ γ := by have := hs.trans (min_le_left _ _); rwa [le_div_iff₀ (by positivity)] at this
+  have s2 : s * V' ^ 2 ≤ E * τ := by
+    have := hs.trans ((min_le_right _ _).trans (min_le_left _ _)); rwa [le_div_iff₀ (by positivity)] at this
+  have s3 : s * (|U| + 1) ≤ E := by
+    have := hs.trans ((min_le_right _ _).trans (min_le_right _ _)); rwa [le_div_iff₀ (by positivity)] at this
+  have s4 : -(s * |U|) ≤ s * U := by have := mul_le_mul_of_nonneg_left (neg_abs_le U) s0.le; linarith
+  have s5 : 0 ≤ s * τ := by positivity
+  have pos : 0 ≤ E + s * (U + τ) := by linarith
   by_cases hx : x ∈ K
   · refine (abs_sub _ _).trans ?_
     rw [abs_mul, abs_of_pos s0]
     have := mul_le_mul_of_nonneg_left (hV x) s0.le
-    have : 0 ≤ s * (U + τ) := by positivity
     linarith [hγ x hx]
   · have hx' : -(e x * v x) < E * (U + τ / 2) := not_le.mp hx
     refine abs_le_of_sq_le_sq ?_ pos |> fun z => z

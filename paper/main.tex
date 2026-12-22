@@ -37,7 +37,7 @@ A viscoelastic material is a solid if part of its stiffness survives forever. We
 exactly affine in $\eps$ up to a computable threshold. (ii) No sweep above $\wm$, however dense and wide, does better than $c\,\eps^\gamma$, and $\lceil M\log(1/\eps)\rceil$ explicit frequencies achieve $C\,\eps^\gamma$. The exponent is a ratio of elliptic integrals; for unbounded rates it is
 $\gamma=\frac2\pi\arccos\tan(\frac12\arctan\frac{\wm}a)$, so that for $a=\wm/100$ halving $\eps^\gamma$ takes about $2200$ times better precision. (iii) For fixed $n$ and $\eps\to0$ the optimal frequencies satisfy $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$. This is a universal law: we prove it for any smooth
 family of measurements satisfying a non-degeneracy condition, with scale $4(\eps/|m|)^{1/n}$ for real readings, where $m$ is a single number. The reason is that the two least distinguishable materials then differ by a Chebyshev polynomial. As a second example we obtain the optimal times for predicting a relaxation modulus beyond the duration of a test, with no
-assumption on slow modes. (iv) At $1\%$ error the ambiguity is governed by $\wm/a$: a dense sweep leaves $84\%$ when $\wm=10a$. Sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The exact formulas (calibrated case), the optimality of the pattern for every $n$, the universal law, the law for relaxation tests and the limit are machine-checked in Lean~4.
+assumption on slow modes. (iv) At $1\%$ error the ambiguity is governed by $\wm/a$: a dense sweep leaves $84\%$ when $\wm=10a$. Sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The exact formulas (calibrated case), the optimality of the pattern for every $n$, the optimal-frequency law with its constants, the universal law, the law for relaxation tests and the limit are machine-checked in Lean~4.
 \end{abstract}
 
 \section{Problem}
@@ -205,6 +205,12 @@ A=2d_n\tanh(nh(\wm))\,|h'(\wm)|,\quad
 \Gamma=\frac{d_n}{2i\wm s'}\Bigl(\frac{2s\Re s}{i\Im s}\Bigr)^{n}(-is')^{1-n},\quad
 B=2|\Re\Gamma|{+}2|\Im\Gamma|.
 \]
+Both constants are elementary: with $X=\sqrt{a^2+\wm^2}$, $Y=\sqrt{b^2+\wm^2}$ and $Z=XY+ab+\wm^2$,
+\begin{equation}\label{AB}
+|h'(\wm)|=\frac{ab}{\wm XY\tanh h(\wm)},\quad
+\Gamma=\frac{(-1)^{n-1}d_n}{2\wm}\Bigl(\frac{4Z(a+i\wm)(b+i\wm)}{(b-a)^2\,\wm}\Bigr)^{n},
+\end{equation}
+because $s^2=\frac{r-a}{r-b}$ gives $s^2-\bar s^2=2i\wm(b-a)/Y^2$ and $(s+\bar s)^2=2Z/Y^2$ at $r=-i\wm$.
 
 \begin{lemma}\label{lemma}
 For $A,B>0$ the function $F(\delta)=A\sum_j\delta_j+B\,D(\delta)$ on $0\le\delta_1<\dots<\delta_n$ has the unique
@@ -539,10 +545,10 @@ written program (rational primal and dual certificates) reproduces the values fo
 
 \paragraph{Formal proofs.} The following are checked in Lean~4 with Mathlib, for all $n$ and all probability measures on $S$: the calibrated formula of
 Theorem~\ref{closed}, with attainment; Theorem~\ref{noise}, with some positive threshold; the optimality of the affine rule among all rules
-(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; the exact example of Section~2; Theorem~\ref{unithm}, for compact $S$, finitely many real components and hypotheses (N) and (M) as stated; Theorem~\ref{relax}; and all four parts of Theorem~\ref{limthm}. Not formalised: Theorem~\ref{dual} for large
-$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, Theorem~\ref{law}, and, in Theorem~\ref{limthm}, the value of $C$ and the closed form \eqref{design}. Mathlib has no Jacobi elliptic functions, so the formal proof of Theorem~\ref{limthm} replaces $B$ and $G$ by products of iterated Landen steps, one for each binary digit of $n$; the frequencies are then obtained from the zeros in the same way, with an unspecified constant. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
+(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; the exact example of Section~2; Theorem~\ref{unithm}, for compact $S$, finitely many real components and hypotheses (N) and (M) as stated; Theorem~\ref{law}, with $A$ and $B$ as in \eqref{AB}, for every $n\ge1$ (the value as bounds for all designs, attained by the pattern up to $o(1)$; that a minimiser exists is not formalised); Theorem~\ref{relax}; and all four parts of Theorem~\ref{limthm}. Not formalised: Theorem~\ref{dual} for large
+$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, Corollaries~\ref{equal} and~\ref{rep}, and, in Theorem~\ref{limthm}, the value of $C$ and the closed form \eqref{design}. Mathlib has no Jacobi elliptic functions, so the formal proof of Theorem~\ref{limthm} replaces $B$ and $G$ by products of iterated Landen steps, one for each binary digit of $n$; the frequencies are then obtained from the zeros in the same way, with an unspecified constant. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
 $P_n$ defined by adding the phases $\arccos\frac{\sqrt{a^2+\om^2}(b-r)-\sqrt{b^2+\om^2}(r-a)}{(b-a)\sqrt{r^2+\om^2}}$, the function $\frac12(1+T)=P_n^2/\prod_j(r^2+\om_j^2)$ is a squared cosine on $[a,b]$ and
-$\cosh^2H$ at $0$.
+$\cosh^2H$ at $0$. The formal proof of Theorem~\ref{law} checks (N) and (M) of Theorem~\ref{unithm} with all frequencies merged at $\wm$, where $T=\cos(2n\arccos\cdot)$ is a Chebyshev polynomial in $2\cos^2-1$ of one phase; it finds $\Gamma$ from the numerator of $T$ at $r=-i\wm$, and $A$ by comparing the law at $\eps=0$ with Theorem~\ref{closed}.
 
 \paragraph{Law.} Figure~\ref{f1}b compares the true optimum (Newton's method on Theorem~\ref{noise}, with
 $\eps<\eps^*$ checked at every optimum) with the pattern. For $n=3$, $a=0.1\wm$, $b=100a$ the gap ratio is $2.386$, $2.076$, $2.016$,

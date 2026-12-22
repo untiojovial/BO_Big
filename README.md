@@ -98,6 +98,7 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 2, caso calibrado | `closed_form` |
 | Teorema 4 | `exact_ambiguity` |
 | Lema 5, con unicidad | `optimal_pattern` |
+| Teorema 6 (frecuencias óptimas con poco ruido): valor mínimo, con A y B explícitas, y diseños óptimos o casi óptimos (que exista un óptimo exacto no se formaliza) | `small_noise_value`, `small_noise_design` |
 | Teorema 10, con unicidad | `tilted_chebyshev_optimal` |
 | Teorema 11 (ley universal): valor mínimo y diseños óptimos | `universal_value`, `universal_design` |
 | Teorema 13 (relajación): predicción de G(T) y parte permanente | `prediction`, `permanent_part` |
@@ -106,8 +107,8 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 14 (iv): γ baja con b, su límite y su tamaño para a pequeña | `limit_exponent` |
 | Ejemplo exacto de la sección 2 | `readings_equal`, `every_estimator_errs` |
 
-**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral ni el
-teorema 6 (la ley 4 para G*, que en el artículo es un caso del 11). Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
+**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral ni
+los corolarios 7 y 8 (separaciones iguales; errores al azar y repeticiones). Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
 del diseño: Mathlib no tiene funciones elípticas de Jacobi, así que la demostración formal usa pasos de Landen y una constante sin explicitar.
 
 ```bash
