@@ -34,10 +34,10 @@
 \noindent
 A viscoelastic material is a solid if part of its stiffness survives forever. We ask how well this permanent fraction $\theta$ can be determined from storage and loss moduli, for
 \emph{every} positive relaxation spectrum with rates in $\{0\}\cup[a,b]$. (i) For $n$ frequencies without noise the worst-case ambiguity is $\sech^2\bigl(\sum_jh(\om_j)\bigr)$ with an explicit $h$, and with reading error $\eps$ it is
-exactly affine in $\eps$ up to a computable threshold. (ii) No sweep above $\wm$, however dense and wide, does better than $c\,\eps^\gamma$, and about $M\log(1/\eps)$ explicit frequencies achieve $\eps^\gamma$ up to a factor $\log\log(1/\eps)$. The exponent is a ratio of elliptic integrals; for unbounded rates it is
+exactly affine in $\eps$ up to a computable threshold. (ii) No sweep above $\wm$, however dense and wide, does better than $c\,\eps^\gamma$, and $\lceil M\log(1/\eps)\rceil$ explicit frequencies achieve $C\,\eps^\gamma$. The exponent is a ratio of elliptic integrals; for unbounded rates it is
 $\gamma=\frac2\pi\arccos\tan(\frac12\arctan\frac{\wm}a)$, so that for $a=\wm/100$ halving $\eps^\gamma$ takes about $2200$ times better precision. (iii) For fixed $n$ and $\eps\to0$ the optimal frequencies satisfy $\om_j-\wm\propto\sin^2\bigl((j-1)\pi/2n\bigr)$. This is a universal law: we prove it for any smooth
 family of measurements satisfying a non-degeneracy condition, with scale $4(\eps/|m|)^{1/n}$ for real readings, where $m$ is a single number. The reason is that the two least distinguishable materials then differ by a Chebyshev polynomial. As a second example we obtain the optimal times for predicting a relaxation modulus beyond the duration of a test, with no
-assumption on slow modes. (iv) At $1\%$ error the ambiguity is governed by $\wm/a$: a dense sweep leaves $84\%$ when $\wm=10a$. Sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The exact formulas (calibrated case) and the optimality of the pattern for every $n$ are machine-checked in Lean~4; the limit and the universality theorem are not.
+assumption on slow modes. (iv) At $1\%$ error the ambiguity is governed by $\wm/a$: a dense sweep leaves $84\%$ when $\wm=10a$. Sweeps of polyisoprene and poly(lactic acid) illustrate the limits. The exact formulas (calibrated case), the optimality of the pattern for every $n$, the universal law, the law for relaxation tests and the limit are machine-checked in Lean~4.
 \end{abstract}
 
 \section{Problem}
@@ -438,12 +438,12 @@ and, with $F(\phi|\lambda)$, $K(\lambda)$ the elliptic integrals of the first ki
 \end{equation}
 
 \begin{theorem}[Fundamental limit]\label{limthm}
-Let $0<a<b<\infty$. There are constants $0<c<C$, depending on $a,b,\wm$, such that for $0<\eps\le\frac12$:
+Let $0<a<b<\infty$. Then $0<\gamma<1$, and there are constants $c,C>0$, depending on $a,b,\wm$, such that for $0<\eps\le\frac12$:
 \begin{itemize}\itemsep0pt
 \item[(i)] $c\,\eps^\gamma\le\Delta_\eps(\Omega)\le C\,\eps^\gamma$;
-\item[(ii)] an explicit design with $n=\lceil M\log(1/\eps)\rceil$ frequencies has $\Delta_\eps(W)\le C\eps^\gamma(1+\log n)$;
+\item[(ii)] the explicit design \eqref{design} with $n=\lceil M\log(1/\eps)\rceil$ frequencies already has $\Delta_\eps(W)\le C\,\eps^\gamma$, with $C=(4+2\sqrt2)\,e^{(1-\gamma)/M}$;
 \item[(iii)] any design $W\subset\Omega$ with $\Delta_\eps(W)\le C'\eps^\gamma$ has at least $\frac{\gamma}{2h(\wm)}\log\frac1\eps-C''$ frequencies;
-\item[(iv)] $\gamma$ decreases in $b$ and, as $b\to\infty$,
+\item[(iv)] $\gamma$ decreases strictly in $b$ and, as $b\to\infty$,
 \[
 \gamma\downarrow\gamma_\infty=\frac2\pi\arccos\tan\Bigl(\tfrac12\arctan\frac{\wm}a\Bigr),\qquad\gamma_\infty\sim\frac2\pi\sqrt{\frac{2a}{\wm}}\quad(a\ll\wm).
 \]
@@ -453,50 +453,68 @@ Let $0<a<b<\infty$. There are constants $0<c<C$, depending on $a,b,\wm$, such th
 For $\wm/a=1,10,100,1000$ one finds $\gamma_\infty=0.728$, $0.280$, $0.0899$, $0.0285$. A tenfold better instrument divides $\eps^\gamma$ by $5.3$, $1.9$, $1.23$ and $1.07$. If the slowest admissible mode is a hundred times slower than the lowest frequency, halving it takes about
 $2^{1/\gamma}\approx2200$ times better precision, whatever the sweep. Only a lower $\wm$ helps.
 
+\emph{The design.} Write a rate as $r=2\wm p/(1-p^2)$, $p=\tan(\frac12\arctan\frac r{\wm})\in(0,1)$, and let $p_a,p_b$ belong to $a,b$. Choose $0<\varrho<t_*<1$ with $p_a=\frac{t_*-\varrho}{1-\varrho t_*}$, $p_b=\frac{t_*+\varrho}{1+\varrho t_*}$, that is, $\operatorname{artanh}t_*$ and $\operatorname{artanh}\varrho$ are the half sum and the half difference of $\operatorname{artanh}p_b$ and $\operatorname{artanh}p_a$.
+With the elliptic function $\mathrm{cd}$ and the integrals $K,K'$ of \emph{modulus} $\varrho^2$, put
+\begin{equation}\label{design}
+t_j=\varrho\,\mathrm{cd}\frac{(2j-1)K}{2n},\quad p_j=\frac{t_*-t_j}{1-t_*t_j}\quad(1\le j\le2n),\qquad\om_l=\frac{\wm}{\sin(\psi_l/2)}\quad(1\le l\le n),
+\end{equation}
+where $e^{\pm i\psi_1},\dots,e^{\pm i\psi_n}$, $0<\psi_l<\pi$, are the solutions other than $1$ of $\Phi(x)=1$, $\Phi(x)=x\prod_{j=1}^{2n}\frac{x-p_j^2}{1-p_j^2x}$. All $2n+1$ solutions are on the unit circle, where the argument of $\Phi$ increases, and are found by bisection.
+
 \begin{proof}
-Use $z=i\om$, $G^*(z)=\int\frac z{z+r}d\mu$, $D=\overline{\mathbb C}\setminus[-b,-a]$ and $s(z)=\sqrt{(z+a)/(z+b)}$, which maps $D$ onto $\Re s>0$. The band and its conjugate form the arc $E=\{i\om:|\om|\ge\wm\}\cup\{\infty\}$ in $D$. Let $g_D$ be the Green function of $D$, $\varpi$ the equilibrium
-probability measure of $E$ for the kernel $g_D$, $U=\int g_D(\cdot,\zeta)\,d\varpi(\zeta)$ its potential, equal to a constant $V$ on $E$. Then $U/V$ is the harmonic measure of $E$ in $D\setminus E$.
+\emph{Variables.} The disc automorphism $t=\frac{t_*-p}{1-t_*p}$ takes $[p_a,p_b]$ to $[-\varrho,\varrho]$ and $p=0$, the zero rate, to $t_*$. A point $z=i\om$, $|\om|\ge\wm$, corresponds to the two points $p,-1/p$ of the unit circle with $\wm/z=\frac12(p-1/p)$, and the reading of the rate with parameter $p_0$ is
+\begin{equation}\label{read}
+\frac z{z+r}=\frac{p\,(1-p_0^2)}{(p-p_0)(1+pp_0)} .
+\end{equation}
 
-\emph{Computation of $\gamma=U(0)/V$ and $M=1/(2V)$.} By symmetry work in the upper half-plane, with zero normal derivative on $\R\setminus[-b,-a]$. The map $v=\sqrt{1+\wm^2/z^2}$ sends the half-plane slit along $\{i\om:\om\ge\wm\}$ to a half-plane. The slit goes to $[-1,1]$, with
-$v=\pm\sqrt{1-\wm^2/\om^2}$ on its two sides, $[-b,-a]$ goes to $[t_b^{-1},t_a^{-1}]$, and $z=0$ to $v=\infty$. The Schwarz--Christoffel integral of $dv/\sqrt{(v^2-1)(v-t_b^{-1})(v-t_a^{-1})}$ maps this to a rectangle on which $U/V$ is linear. Hence $\gamma$ is the ratio of the integrals over
-$(t_a^{-1},\infty)$ and over $(t_a^{-1},\infty)\cup(-\infty,-1)$, and comparing the flux $2\pi/V$ of $U/V$ with the sides of the rectangle gives $1/V=K(1-\lambda)/(\pi K(\lambda))$; this is \eqref{expo}. On the slit, $v=\cos\varphi$, $z=i\wm/\sin\varphi$ and $d\varpi$ is proportional to
-$d\varphi/\sqrt{(t_b^{-1}-\cos\varphi)(t_a^{-1}-\cos\varphi)}$, $-\pi<\varphi<\pi$.
-
-\emph{Discretisation.} The coordinate $x=\sin\varphi$ parametrises $E$ by $[-1,1]$, and $s$ is an analytic injective function of $x$ with $s'\ne0$, since $x/\wm=i/z$. With $x=\cos\psi$, $d\varpi$ is a smooth, positive, even, $2\pi$-periodic density in $\psi$. So its quantile function $\psi=Q(\tau)$, $0\le\tau\le1$, extends to a smooth
-diffeomorphism with $Q(-\tau)=-Q(\tau)$, $Q(\tau+2)=Q(\tau)+2\pi$. Let $N=2n$, $\tau_j=(j-\frac12)/N$, and let $z_1,\dots,z_N$ be the corresponding points of $E$; they are $\pm i\om$ for $n$ frequencies, the design of (ii). Put
-\[
-\Pi(z)=\prod_{j=1}^N\frac{s(z)-s(z_j)}{s(z)+\overline{s(z_j)}},\qquad-\log|\Pi|=\sum_jg_D(\cdot,z_j),\qquad q=e^{-NV}.
-\]
-For $z\in E$ with parameter $\tau$, $\log\bigl|\frac{s(z)-s(z_j)}{s(z)+\overline{s(z_j)}}\bigr|=\log|\cos\pi\tau-\cos\pi\tau_j|+R(\tau,\tau_j)$ with $R$ smooth. The first terms add up to $\log|2^{1-N}\cos N\pi\tau|$ exactly, and $\int_0^1\log|\cos\pi\tau-\cos\pi\tau'|\,d\tau'=-\log2$; for $R$ the midpoint rule has error
-$O(1/N)$. As $\int g_D(z,\cdot)\,d\varpi=V$,
+\emph{Blaschke products.} Let $N=2n$ and $B(t)=\prod_{j=1}^N\frac{t-t_j}{1-t_jt}$. By Jacobi's transformation of degree $N$, $B(\varrho\,\mathrm{cd}\,u)=\sqrt{k_N}\,\mathrm{cd}(NuK_N/K;k_N)$, where the modulus $k_N$ satisfies $K_N'/K_N=NK'/K$. Put $q=e^{-\pi NK'/4K}$ and $q'=\sqrt{k_N}$. Then
 \begin{equation}\label{disc}
-|\Pi(z)|=q\,|2\cos N\pi\tau|\,e^{O(1)}\quad(z\in E),\qquad\Pi(0)=q^\gamma e^{O(1)} .
+\max_{[-\varrho,\varrho]}|B|=q',\qquad q\le q'\le2q,\qquad q^{1-\gamma}\le B(t_*)\le q'^{\,1-\gamma} .
 \end{equation}
+The bound $q'\le2q$ is $k\le4\sqrt{\text{nome}}$. Define $\gamma\in(0,1)$ by $t_*=\varrho\,\mathrm{cd}(\frac i2\gamma K')$; this is possible since $\varrho\,\mathrm{cd}(\frac i2K')=1$. As $\mathrm{cd}(iy;k)=1/\mathrm{dn}(y;k')$, $\log B(t_*)=\varphi(\gamma)$ with
+$\varphi(\gamma)=\log\bigl(\sqrt{k_N}/\mathrm{dn}(\frac12\gamma K_N';k_N')\bigr)$, $\varphi(0)=\log q'$, $\varphi(1)=0$. The derivative of $-\log\mathrm{dn}(y;\kappa)$ is $\kappa^2\,\mathrm{sn}\,\mathrm{cn}/\mathrm{dn}$, which increases up to half the quarter period, where it is $1-\sqrt{1-\kappa^2}$. So $\varphi$ is convex, below its chord, which is the last inequality, and above its
+tangent at $1$: $\varphi(\gamma)\ge-(1-\gamma)\frac{K_N'}2(1-k_N)\ge-(1-\gamma)\frac{\pi K_N'}{4K_N}=(1-\gamma)\log q$, because $K_N\le\frac\pi2(1-k_N^2)^{-1/2}\le\frac\pi2(1-k_N)^{-1}$. At $\gamma=0$ it gives $q\le q'$.
 
-\emph{Lower bound in (i).} The extremal pair of Theorem~\ref{closed} for this design has the explicit difference curve
-\begin{equation}\label{curve}
-\int\frac z{z+r}\,d\sigma(r)=\frac{2\tanh H}{\sinh L(z)}\sqrt{\frac{ab}{(z+a)(z+b)}},\qquad e^{-L}=\Pi,\quad H=\tfrac12L(0),
+\emph{The numbers $\gamma$ and $M$ are those of \eqref{expo}.} From $t=\varrho\,\mathrm{cd}(iv)$, $\gamma$ is the ratio of the integrals of $dt/\sqrt{(t^2-\varrho^2)(1-\varrho^2t^2)}$ over $(\varrho,t_*)$ and $(\varrho,1)$. In the variable $x=2p/(1+p^2)=r/\sqrt{r^2+\wm^2}$ the form is a multiple of
+\begin{equation}\label{form}
+\frac{dx}{\sqrt{(1-x^2)(1-x/t_a)(1-x/t_b)}},
 \end{equation}
-with $\sqrt{(z+a)(z+b)}=(z+b)s$. Indeed, $s\mapsto-s$ changes the sign of $\sinh L$ and of the root, so the right side is rational in $z$. It has simple poles where $\Pi=\pm1$ on the cut, that is, at the $N+1$ points $-x_i$, and zeros at $z_1,\dots,z_N$ and $\infty$. So does the left side. Both equal
-$\sech^2H$ at $z=0$. On $E$, \eqref{disc} bounds \eqref{curve} by $C_1q$, so the pair cannot be separated at the noise level $C_1q$, and $\Delta_{C_1q}(\Omega)\ge\sech^2H\ge\Pi(0)\ge c\,q^\gamma$. Consecutive values of $q$ have a fixed ratio and $\Delta_\eps$ is monotone in $\eps$.
+to be integrated over $(0,t_a)$ and $(-1,t_a)$, and $\sin^2\theta=\frac{(t_a-x)(1+t_b)}{(t_b-x)(1+t_a)}$ brings it to Legendre's form with parameter $\lambda$. This is $\gamma$ in \eqref{expo}. Here $\lambda=\bigl(\frac{1-\varrho}{1+\varrho}\bigr)^4$, and two Landen steps give $K'/K=4K(\lambda)/K(1-\lambda)$, with parameters on the right, so $q=e^{-n/M}$.
 
-\emph{Upper bound in (i).} Let $F(z)=\int\frac z{z+r}d(\mu-\nu)$ with $|F|\le2\sqrt2\,\eps$ on $E$; $F(0)=\theta(\mu)-\theta(\nu)$. For $r\in[a,b]$,
+\emph{(ii).} Let $b(p)=B\bigl(\frac{t_*-p}{1-t_*p}\bigr)=\prod_j\frac{p_j-p}{1-p_jp}$ and
 \[
-\frac z{z+r}=Q_0P_r,\qquad Q_0=\frac{bs-a/s}{b-a},\qquad P_r=\frac{b-a}{(b-r)s+(r-a)/s},\quad\Re P_r>0 .
+\Theta(p)=\frac{(1-p^2)\,b(p)}{1-p^2b(p)b(-p)},\qquad p^2b(p)b(-p)=\Phi(p^2).
 \]
-Let $\nu_0$ be the harmonic measure of $D$ at $0$. If $\Re P\ge0$, then $\int|P|^{1/2}d\nu_0\le\sqrt2\,|P(0)|^{1/2}$, and $P_r(0)=\sqrt{ab}/r\le\sqrt{b/a}$. As $|Q_0|^{1/2}$ is $\nu_0$-integrable, the Cauchy--Schwarz inequality bounds $\int|F|^{1/4}d\nu_0$ by a constant $C_2$. As $Q_0$ and the $P$'s are in the Smirnov class, $F$ belongs to a Hardy class of $D$, and $\log|F|$ is dominated in $D\setminus E$ by the
-harmonic extension of its boundary values. The harmonic measure of $D\setminus E$ at $0$ gives mass $\gamma$ to $E$ and is at most $\nu_0$ on the cut; with $\log x\le4x^{1/4}$, $\log|F(0)|\le\gamma\log(2\sqrt2\,\eps)+4C_2$.
+Since $b(-1/p)=1/b(-p)$, $\Theta(-1/p)=\Theta(p)$, so $\Theta$ is a rational function of $r$. Its poles are the $\sigma$ with $\Phi(\sigma^2)=1$, $\sigma^2\ne1$; they are simple and lie at $r=\pm i\om_l$. By \eqref{read} and the residues at $\sigma=\sigma_l=e^{i\psi_l/2}$,
+\[
+\Theta=\frac1{\ell(1)}+2\Re\sum_{l=1}^ng_l\,\frac{\sigma_l(1-p^2)}{(\sigma_l-p)(1+\sigma_lp)},\qquad g_l=\frac{b(\sigma_l)(1+\sigma_l^2)}{2\,\ell(\sigma_l^2)},
+\]
+with $\ell(x)=\dfrac{x\Phi'(x)}{\Phi(x)}=1+\sum_j\dfrac{1-p_j^4}{|1-p_j^2x|^2}$ on the unit circle:
+an affine combination of the readings at the $\om_l$. The partial fractions of $\frac{1+\Phi}{1-\Phi}$ at $x=0$ give $\sum1/\ell=1$ over the $2n+1$ solutions, and $|b(\sigma_l)|=1$. So $|g_l|\le1/\ell(\sigma_l^2)$ and the coefficients of all $G'$, $G''$ add up to at most $2\sqrt2\sum_l|g_l|\le\sqrt2$ in absolute value.
+For $0<p<1$ we have $|b(p)b(-p)|\le1$, so $|\Theta|\le|b|$, and $\Theta(0)=b(0)=B(t_*)$. If the readings of $\mu$ and $\nu$ differ by at most $2\eps$, integrating $\Theta$ against $\mu-\nu$ gives
+\begin{equation}\label{upper}
+B(t_*)\,\bigl(\theta(\mu)-\theta(\nu)\bigr)\le2\sqrt2\,\eps+2\max_{[a,b]}|\Theta|\le2\sqrt2\,\eps+4q .
+\end{equation}
+For $n=\lceil M\log(1/\eps)\rceil$, $e^{-1/M}\eps\le q\le\eps$, and by \eqref{disc} the ambiguity is at most $(4+2\sqrt2)\,\eps\,q^{\gamma-1}\le(4+2\sqrt2)\,e^{(1-\gamma)/M}\eps^\gamma$. This also proves the upper bound in (i).
 
-\emph{(ii).} Now $c\,\eps\le q\le\eps$. The function $\Theta=\frac12(\Pi+\Pi^{-1})$ is rational in $z$, bounded by $1$ on the cut and has simple poles at the $z_j$. So $\Theta(-r)/\Theta(0)$ is an affine combination of the kernels, equal to $1$ at $r=0$ and at most $1/\Theta(0)\le2\Pi(0)\le C q^\gamma$ on $[a,b]$. It gives a rule with
-bias at most $Cq^\gamma$ and coefficients $|g_j|=(2|z_j\Pi'(z_j)|\,\Theta(0))^{-1}$. By \eqref{disc}, $|d\Pi/d\tau|\ge c\,qN$ at $\tau_j$, and $|dz/d\tau|\le C|z|^2$, so $|g_j|\le Cq^{\gamma-1}|z_j|/N$. Finally $|z_j|\le CN/|j-\frac{N+1}2|$, hence $\eps\sum|g_j|\le C\eps q^{\gamma-1}(1+\log N)$.
+\emph{Lower bound in (i).} The function $\mathrm{cd}(\,\cdot\,;k_N)$ in \eqref{disc} takes every value in $(-1,1)$ $N$ times on the slit, so $B^{-1}([-q',q'])=[-\varrho,\varrho]$. Hence $B=\frac{q'}2(G+1/G)$, $|G|<1$, defines an analytic function $G$ off the slit. In $\zeta$, $t=\frac\varrho2(\zeta+1/\zeta)$, $|\zeta|<1$, it is a finite Blaschke product with real coefficients. If $|t|\ge1$, then $|B|\ge1$ and
+$1/|G|\ge2/q'-1\ge1/q'$, so $|G|\le q'$; and $G(t_*)\ge q'/2B(t_*)\ge\frac12q'^{\,\gamma}$. Cauchy's formula gives, off the slit,
+\[
+P(t):=\frac1{2\pi}\int_0^{2\pi}\frac{\Re G(e^{i\psi})}{t-\varrho\cos\psi}\,d\psi=\frac{G(t)}{\sqrt{t^2-\varrho^2}} .
+\]
+For $t_0\in[-\varrho,\varrho]$ let $p_0=\frac{t_*-t_0}{1-t_*t_0}$, $w(t_0)=\frac{p_0(1-p_0^2)(1-t_*t_0)}{1+p_0^2}\ge w_0>0$ and $S(p)=\frac1{(1-t_*p)(t(p)-t_0)}$. A direct computation gives
+\[
+1=w(t_0)\bigl[S(0)-S(1)-S(-1)\bigr],\qquad1-\frac{p(1-p_0^2)}{(p-p_0)(1+pp_0)}=w(t_0)\bigl[S(p)+S(-1/p)-S(1)-S(-1)\bigr].
+\]
+Take $\psi$ uniform on the circle, $t_0=\varrho\cos\psi$, $r_0\in[a,b]$ the corresponding rate and $g=w_0\Re G(e^{i\psi})/w(t_0)\in[-1,1]$. Let $\nu$ be the law of $r_0$, $\nu_g$ its version weighted by $1-g$, and $\mu=\bar g\,\delta_0+\nu_g$ with $\bar g=\mathbb E g$. The two identities turn into values of $P$: $\bar g=w_0\bigl[P(t_*)-O(q')\bigr]\ge c_1q'^{\,\gamma}-C_1q'$, and for every $\om\ge\wm$ the four points
+$t(p)$, $t(-1/p)$, $t(\pm1)$ are on the unit circle, so the readings of $\mu$ and $\nu$ differ by at most $C_1q'$. For small $q'$, $\bar g>0$ and both are materials. So $\Delta_{C_1q'}(\Omega)\ge c_2q'^{\,\gamma}$. Consecutive values of $q'$ have a bounded ratio and $\Delta_\eps$ increases with $\eps$.
 
 \emph{(iii).} $\Delta_\eps(W)\ge\Delta_0(W)\ge\sech^2(n\,h(\wm))\ge e^{-2nh(\wm)}$ by Corollary~\ref{cor}.
 
-\emph{(iv).} $D$ shrinks as $b$ grows. For $b\to\infty$, $t_b\to1$, $\lambda\to0$, $\gamma\to2\phi/\pi$ with $\cos^2\phi=\frac{1-t_a}{1+t_a}=\tan^2(\frac12\arctan\frac{\wm}a)$.
+\emph{(iv).} By \eqref{form}, $\gamma/(1-\gamma)$ is the ratio of the integrals over $(0,t_a)$ and $(-1,0)$. When $b$ increases, so does $t_b$, and $(1-x/t_b)^{-1/2}$ decreases for $x>0$ and increases for $x<0$. For $b\to\infty$, $t_b\to1$, $\lambda\to0$, $\gamma\to2\phi/\pi$ with $\cos^2\phi=\frac{1-t_a}{1+t_a}=\tan^2(\frac12\arctan\frac{\wm}a)$.
 \end{proof}
 
-The power law itself is no surprise: such exponents are harmonic measures by the two-constants theorem, and sharp versions are known for other classes of functions \cite{dt,tref,gh}. The points here are that positivity of the spectrum does not improve the exponent, that the exponent is explicit, and that about
-$M\log(1/\eps)$ frequencies are as good as a continuum, up to $\log n$. We do not know whether that last factor can be removed. The constants depend on $b$, and $M\to\infty$ as $b\to\infty$. The equilibrium density behaves like $(\om-\wm)^{-1/2}$ at $\wm$, as do the points $\sin^2(j\pi/2n)$ of Theorem~\ref{law} for large $n$.
+The power law itself is no surprise: $\gamma$ is the harmonic measure of the band $\{i\om:|\om|\ge\wm\}$ seen from $0$ in the plane cut along $[-b,-a]$, such exponents come from the two-constants theorem, and sharp versions are known for other classes of functions \cite{dt,tref,gh}. Jacobi's transformation is the classical tool behind Zolotarev's problems and elliptic filters. The points here are that positivity of the spectrum does not improve the exponent, that the exponent is explicit, and that
+$\lceil M\log(1/\eps)\rceil$ explicit frequencies are as good as a continuum up to a constant. The constants depend on $b$, and $M\to\infty$ as $b\to\infty$. For large $n$ the frequencies \eqref{design} have a density that behaves like $(\om-\wm)^{-1/2}$ at $\wm$, as do the points $\sin^2(j\pi/2n)$ of Theorem~\ref{law}.
 
 \section{Without a lower rate: finite horizons}\label{hor}
 
@@ -521,8 +539,8 @@ written program (rational primal and dual certificates) reproduces the values fo
 
 \paragraph{Formal proofs.} The following are checked in Lean~4 with Mathlib, for all $n$ and all probability measures on $S$: the calibrated formula of
 Theorem~\ref{closed}, with attainment; Theorem~\ref{noise}, with some positive threshold; the optimality of the affine rule among all rules
-(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; and the exact example of Section~2. Not formalised: Theorem~\ref{dual} for large
-$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, and Theorems~\ref{law}, \ref{unithm}, \ref{relax} and \ref{limthm}. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
+(Theorem~\ref{dual}) up to that threshold; Lemma~\ref{lemma} and Theorem~\ref{richthm}, with uniqueness; the exact example of Section~2; Theorem~\ref{unithm}, for compact $S$, finitely many real components and hypotheses (N) and (M) as stated; Theorem~\ref{relax}; and all four parts of Theorem~\ref{limthm}. Not formalised: Theorem~\ref{dual} for large
+$\eps$, the uncalibrated formula, the explicit value of $\eps^*$, Theorem~\ref{law}, and, in Theorem~\ref{limthm}, the value of $C$ and the closed form \eqref{design}. Mathlib has no Jacobi elliptic functions, so the formal proof of Theorem~\ref{limthm} replaces $B$ and $G$ by products of iterated Landen steps, one for each binary digit of $n$; the frequencies are then obtained from the zeros in the same way, with an unspecified constant. The formal proof of Theorem~\ref{closed} avoids complex numbers: with
 $P_n$ defined by adding the phases $\arccos\frac{\sqrt{a^2+\om^2}(b-r)-\sqrt{b^2+\om^2}(r-a)}{(b-a)\sqrt{r^2+\om^2}}$, the function $\frac12(1+T)=P_n^2/\prod_j(r^2+\om_j^2)$ is a squared cosine on $[a,b]$ and
 $\cosh^2H$ at $0$.
 
@@ -536,8 +554,12 @@ slower for larger $n$.
 between the gap ratios of the true optimum and the pattern ($a=0.1$, $b=10$, $\wm=1$). Real rheometers work far to the right of
 the asymptotic regime.}\label{f1}\end{figure}
 
-\paragraph{Limit and universality.} For $b=5\wm$ and $\wm/a=1,5,20$, the explicit pair and the explicit rule of Theorem~\ref{limthm} were evaluated for $1\le n\le14$ (Figure~\ref{f5}a). Over twenty decades of $\eps$ the lower bound stays between $1.6$ and $4.2$ times $\eps^\gamma$, and the
-upper one between $2.5$ and $8.9$ times, with the slow growth in $n$ that (ii) allows. For relaxation tests ($n=2,3,4$; targets $\theta$, $G(2t_{\max})$, $G(5t_{\max})$) the excess ambiguity of the pattern of Theorem~\ref{relax} agrees with the law to between $10^{-7}$ and $5\cdot10^{-2}$, improving as $\eps$ falls, and the difference of the least
+\paragraph{Limit and universality.} For $b=5\wm$ and $\wm/a=1,5,20$, the explicit pair and the explicit rule of Theorem~\ref{limthm} were evaluated for the design \eqref{design}, $1\le n\le14$ (Figure~\ref{f5}a). As pair we took the extremal one of Theorem~\ref{closed} for this design. With $s(z)=\sqrt{(z+a)/(z+b)}$ and $\Pi(z)=\prod_l\frac{(s(z)-s(i\om_l))(s(z)-s(-i\om_l))}{(s(z)+s(i\om_l))(s(z)+s(-i\om_l))}$ its difference curve is
+\begin{equation}\label{curve}
+\int\frac z{z+r}\,d\sigma(r)=\frac{2\tanh H}{\sinh L(z)}\sqrt{\frac{ab}{(z+a)(z+b)}},\qquad e^{-L}=\Pi,\quad H=\tfrac12L(0),
+\end{equation}
+because both sides are rational in $z$ with the same simple poles, where $\Pi=\pm1$ on $[-b,-a]$, the same zeros $\pm i\om_l$, $\infty$, and the value $\sech^2H$ at $z=0$. Over twenty decades of $\eps$ the lower bound stays between $1.3$ and $4.1$ times $\eps^\gamma$, the
+upper one between $2.4$ and $5.5$ times, and both settle as $n$ grows. The guarantee \eqref{upper} at $\eps=q$ is at most $(4+2\sqrt2)\,\eps^\gamma$, as proved. The inequalities \eqref{disc} were also tested on $1200$ random triples $(\varrho,\gamma,n)$ with $80$ digits. For relaxation tests ($n=2,3,4$; targets $\theta$, $G(2t_{\max})$, $G(5t_{\max})$) the excess ambiguity of the pattern of Theorem~\ref{relax} agrees with the law to between $10^{-7}$ and $5\cdot10^{-2}$, improving as $\eps$ falls, and the difference of the least
 favourable pair approaches $T_n$ (Figure~\ref{f5}b).
 
 \begin{figure}[t]\centering\includegraphics[width=.97\textwidth]{fig5_limit}
@@ -599,7 +621,7 @@ We have not found Theorems \ref{closed} (as a statement about materials), \ref{n
 
 Certifying a solid requires a physically justified $a$; otherwise only finite horizons (Section~\ref{hor}) are meaningful. The model assumes a linear,
 stationary sample. The analysis is worst-case: smoothness or a parametric model reduces the ambiguity, at the price of an assumption that the data
-cannot test. The laws of Theorems~\ref{law}--\ref{relax} are asymptotic, and the constants in Theorem~\ref{limthm} are not explicit. The pattern improves on equal gaps by a few per cent, and should not be used as a recipe at $1\%$ error, where the numerical
+cannot test. The laws of Theorems~\ref{law}--\ref{relax} are asymptotic, and the constant $c$ in Theorem~\ref{limthm} is not explicit. The pattern improves on equal gaps by a few per cent, and should not be used as a recipe at $1\%$ error, where the numerical
 optimum of \eqref{def} is cheap to compute. All frequencies are given the same cost, although low ones take longer. The ranges for real data are
 computed on a grid of 20 rates per decade, with a tolerance estimated from the same data. A prospective experiment on a cross-linked network and a melt of
 similar plateau modulus is the natural next test.

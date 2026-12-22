@@ -19,7 +19,7 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 5. **Reparto de repeticiones:** 1/3, 1/2 y 1/6 para tres frecuencias; fórmula general en el artículo.
 6. **Límite para cualquier barrido.** Aunque se midan *todas* las frecuencias por encima de ω_min, la ambigüedad es del orden de `ε^γ`.
    Con tasas sin cota superior, `γ = (2/π)·arccos tan(½·arctan(ω_min/a))`; con `b` finito, un cociente de integrales elípticas.
-   Con unas `M·log(1/ε)` frecuencias explícitas se alcanza ese orden, salvo un factor `log n`. Demostrado.
+   Con `⌈M·log(1/ε)⌉` frecuencias explícitas la ambigüedad es como mucho `C·ε^γ`, con `C = (4+2√2)·e^((1−γ)/M)`. Demostrado.
 
    | ω_min / a | γ | Diez veces más precisión divide ε^γ entre |
    |---|---|---|
@@ -38,7 +38,7 @@ S = {0} ∪ [a, b] son las tasas de relajación admisibles; ω_min es la frecuen
 
 ## Lo que no hay que prometer
 
-- **Las leyes 4, 7 y 8 son asintóticas**, y el límite 6 da el orden, no la constante. Con un error del 1 % casi no aporta: si ω_min = 10a, un barrido denso deja un 83,6 % de
+- **Las leyes 4, 7 y 8 son asintóticas**, y del límite 6 solo es explícita la constante de la cota superior. Con un error del 1 % casi no aporta: si ω_min = 10a, un barrido denso deja un 83,6 % de
   ambigüedad y tres puntos logarítmicos un 84,1 %. Importa a partir de ~0,1 % de error (70,8 % → 55,7 % con tres frecuencias).
 - **Frente a pasos iguales gana poco:** un 4 % del exceso con n = 3, y nunca más de un factor e/2 ≈ 1,36. Lo que de verdad cuenta es
   agrupar las frecuencias cerca de ω_min.
@@ -74,7 +74,7 @@ Los datos no se copian en este repositorio.
 
 ```bash
 pip install -e ".[test]"
-pytest                                      # 51 tests, unos 15 segundos
+pytest                                      # 54 tests, unos 15 segundos
 python experiments/e1_certificates.py       # contraejemplo y cotas en aritmética racional exacta
 python experiments/e2_formula_check.py      # 200 diseños aleatorios, 60 dígitos, y contraste con LP
 python experiments/e3_law.py                # convergencia a la ley, n = 2..5
@@ -99,10 +99,16 @@ Sin `sorry` y solo con los axiomas estándar. Demostrado para todo n y, donde ap
 | Teorema 4 | `exact_ambiguity` |
 | Lema 5, con unicidad | `optimal_pattern` |
 | Teorema 10, con unicidad | `tilted_chebyshev_optimal` |
+| Teorema 11 (ley universal): valor mínimo y diseños óptimos | `universal_value`, `universal_design` |
+| Teorema 13 (relajación): predicción de G(T) y parte permanente | `prediction`, `permanent_part` |
+| Teorema 14 (i) y (ii): el orden `ε^γ`, y que lo alcanzan `⌈M·log(1/ε)⌉` frecuencias | `fundamental_limit` |
+| Teorema 14 (iii): frecuencias necesarias | `frequencies_needed` |
+| Teorema 14 (iv): γ baja con b, su límite y su tamaño para a pequeña | `limit_exponent` |
 | Ejemplo exacto de la sección 2 | `readings_equal`, `every_estimator_errs` |
 
-**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral, el
-teorema 6 (el límite ε → 0) ni los teoremas 11, 13 y 14 (ley universal, relajación y límite para cualquier barrido).
+**No** están formalizados: el teorema 1 con ruido grande, el teorema 2 sin conocer G(0), el valor explícito del umbral ni el
+teorema 6 (la ley 4 para G*, que en el artículo es un caso del 11). Del teorema 14 faltan el valor de la constante C y la fórmula cerrada
+del diseño: Mathlib no tiene funciones elípticas de Jacobi, así que la demostración formal usa pasos de Landen y una constante sin explicitar.
 
 ```bash
 cd lean && lake exe cache get && lake build   # necesita elan; descarga Mathlib (varios GB)

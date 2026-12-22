@@ -4,7 +4,7 @@ import RheoOED.Law
 import RheoOED.Richardson
 import RheoOED.Universality
 import RheoOED.RelaxationLaw
-import RheoOED.LimitUpper
+import RheoOED.Limit
 
 /-!
 # Machine-checked results of "Can oscillatory rheometry distinguish a solid from a slow liquid?"
@@ -20,9 +20,12 @@ import RheoOED.LimitUpper
 | Theorem 11: optimal designs | `RheoOED.universal_design` |
 | Theorem 13, prediction of `G(T)` | `RheoOED.prediction` |
 | Theorem 13, permanent part | `RheoOED.permanent_part` |
+| Theorem 14 (i), (ii): the order `ε^γ`, reached by `⌈M log (1/ε)⌉` frequencies | `RheoOED.fundamental_limit` |
+| Theorem 14 (iii): frequencies needed | `RheoOED.frequencies_needed` |
+| Theorem 14 (iv): `γ` decreases in `b`, its limit and its size for small `a` | `RheoOED.limit_exponent` |
 | Exact example of Section 2 | `RheoOED.readings_equal`, `RheoOED.every_estimator_errs` |
 
 Not formalised: Theorem 1 for large noise, Theorem 2 with unknown instantaneous modulus, the explicit
 value of the noise threshold, and Theorem 6 (the limit `ε → 0` that turns the ambiguity into the cost
-minimised in Lemma 5), and Theorem 14.
+minimised in Lemma 5).
 -/

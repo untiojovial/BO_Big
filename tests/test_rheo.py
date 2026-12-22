@@ -134,14 +134,35 @@ def test_exponent_is_the_harmonic_measure():
     assert abs(limits.exponent(a, mpf(10) ** 12, w) - limits.exponent_inf(a, w)) < 1e-9
     assert abs(limits.exponent_inf(1, 10**6) / (2 / mp.pi * mp.sqrt(mpf(2) / 10**6)) - 1) < 1e-5
 
-def test_power_law_two_sided():
-    a, b, w = mpf(1), mpf(5), mpf(1); g = limits.exponent(a, b, w)
-    for n in (3, 8):
-        W = limits.equilibrium_frequencies(a, b, w, n); e = Extremal(W, a, b)
-        v = [limits.difference_curve(mp.mpc(0, mpf(10) ** (mpf(k) / 40)), W, a, b) for k in range(161)]
-        eps = max(max(abs(z.real), abs(z.imag)) for z in v) / 2
-        assert 1 < e.delta0 / eps**g < 3 and e.delta(eps) / eps**g < 8
-        assert abs(n / mp.log(1 / eps) - limits.frequencies_per_log(a, b, w)) < 2 / mp.log(1 / eps)
+@pytest.mark.parametrize("a, b, n", [("1", "5", 3), ("1", "5", 8), ("0.05", "20", 5)])
+def test_optimal_design_and_power_law(a, b, n):
+    a, b, w = mpf(a), mpf(b), mpf(1); g = limits.exponent(a, b, w)
+    W, q, top = limits.optimal_design(a, b, w, n); e = Extremal(W, a, b)
+    assert len(W) == n and w <= W[0] and top >= q ** (1 - g) * (1 - mpf(10) ** -20)
+    # Delta <= (4 q + 2 sqrt(2) eps) / Theta(0), hence at most (4 + 2 sqrt 2) eps^gamma at eps = q
+    assert e.delta(q) <= (4 + 2 * mp.sqrt(2)) * q / top <= (4 + 2 * mp.sqrt(2)) * q**g * (1 + mpf(10) ** -20)
+    v = [limits.difference_curve(mp.mpc(0, mpf(10) ** (mpf(k) / 40)), W, a, b) for k in range(161)]
+    eps = max(max(abs(z.real), abs(z.imag)) for z in v) / 2
+    assert 1 < e.delta0 / eps**g < 7
+
+
+def test_rule_of_the_optimal_design():
+    a, b, w, n = mpf(1), mpf(5), mpf(1), 4
+    W, q, top = limits.optimal_design(a, b, w, n)
+    pa, pb = (mp.atanh(mp.tan(mp.atan(x) / 2)) for x in (a, b)); h, c = mp.tanh((pa + pb) / 2), mp.tanh((pb - pa) / 2)
+    t = [c * mp.ellipfun("cd", (2 * j - 1) * mp.ellipk(c**4) / (2 * n), m=c**4) for j in range(1, 2 * n + 1)]
+    P = [(h - x) / (1 - h * x) for x in t]
+    B = lambda z: mp.fprod((p - z) / (1 - p * z) for p in P)
+    rule = lambda z: (1 - z * z) * B(z) / (1 - z * z * B(z) * B(-z))
+    s = [mp.sqrt(1 - (w / x) ** 2) + 1j * w / x for x in W]
+    ell = lambda x: 1 + mp.fsum((1 - p**4) / abs(1 - p * p * x) ** 2 for p in P)
+    g = [B(z) * (1 + z * z) / (2 * ell(z * z)) for z in s]
+    for r in (0, a, 2, b):
+        z = mp.tan(mp.atan(mpf(r) / w) / 2)
+        comb = 1 / ell(1) + 2 * mp.fsum((k * p * (1 - z * z) / ((p - z) * (1 + p * z))).real for k, p in zip(g, s))
+        assert abs(comb - rule(z)) < 1e-12 * top and (r == 0 or abs(rule(z)) <= 2 * q)
+    assert abs(1 / ell(1) + 2 * mp.fsum(1 / ell(z * z) for z in s) - 1) < 1e-15
+    assert 2 * mp.fsum(abs(k.real) + abs(k.imag) for k in g) <= mp.sqrt(2)
 
 @pytest.mark.parametrize("n,T,a", [(2, "inf", 1), (3, "2", 0)])
 def test_same_law_for_stress_relaxation(n, T, a):

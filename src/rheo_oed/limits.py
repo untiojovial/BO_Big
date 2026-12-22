@@ -28,19 +28,27 @@ def frequencies_per_log(a, b, wmin):
     return mp.ellipk(1 - m) / (2 * mp.pi * mp.ellipk(m))
 
 
-def equilibrium_frequencies(a, b, wmin, n):
-    """w = wmin / sin(phi) at the quantiles (j - 1/2)/n of the equilibrium measure of the band."""
-    al, be = _corners(mpf(a), mpf(b), wmin)
-    rho = lambda p: 1 / mp.sqrt((be - mp.cos(p)) * (al - mp.cos(p)))
-    cut = [mpf(10) ** -k for k in range(4, -1, -1)]
-    mass = lambda p: mp.quad(rho, [p] + [c for c in cut if c > p] + [mp.pi / 2, mp.pi - p])
-    total = mass(mpf(0))
-    out = []
-    for j in range(n):
-        t = (j + mpf(1) / 2) / n
-        p = mp.findroot(lambda p: mass(p) / total - t, (mpf(10) ** -9, mp.pi / 2), solver="anderson", tol=mpf(10) ** -18)
-        out.append(wmin / mp.sin(p))
-    return out
+def optimal_design(a, b, wmin, n):
+    """The n frequencies of the fundamental limit, with q = exp(-n/M) and the value Theta(0) of the rule at the zero rate.
+
+    With p = tan(arctan(r/wmin)/2) and t = (h-p)/(1-hp) the band [a,b] is |t| <= c. The Blaschke product with the 2n
+    zeros c cd((2j-1)K/2n), modulus c^2, is at most 2q there, and the frequencies are the poles of the rule built on it.
+    """
+    a, b, wmin = mpf(a), mpf(b), mpf(wmin)
+    pa, pb = (mp.atanh(mp.tan(mp.atan(x / wmin) / 2)) for x in (a, b))
+    h, c = mp.tanh((pa + pb) / 2), mp.tanh((pb - pa) / 2)
+    K = mp.ellipk(c**4)
+    t = [c * mp.ellipfun("cd", (2 * j - 1) * K / (2 * n), m=c**4) for j in range(1, 2 * n + 1)]
+    p = [(h - x) / (1 - h * x) for x in t]
+    phase = lambda y: y + mp.fsum(y + 2 * mp.atan2(s * s * mp.sin(y), 1 - s * s * mp.cos(y)) for s in p)
+    W = []
+    for k in range(n, 0, -1):
+        lo, hi = mpf(0), mp.pi
+        for _ in range(mp.prec + 5):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if phase(mid) < 2 * mp.pi * k else (lo, mid)
+        W.append(wmin / mp.sin(lo / 2))
+    return W, mp.exp(-n / frequencies_per_log(a, b, wmin)), mp.fprod(p)
 
 
 def _inverse_blaschke(z, W, a, b):

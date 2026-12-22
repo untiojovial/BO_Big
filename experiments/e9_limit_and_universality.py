@@ -5,23 +5,24 @@ from mpmath import mp, mpf, mpc
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from rheo_oed.extremal import Extremal
-from rheo_oed.limits import exponent, exponent_inf, frequencies_per_log, equilibrium_frequencies, difference_curve
+from rheo_oed.limits import exponent, exponent_inf, frequencies_per_log, optimal_design, difference_curve
 from rheo_oed.relaxation import law, optimal_times, ambiguity, best_rule, extremal_weights
 
 
 def limit(job):
-    """One design of n equilibrium frequencies: explicit pair (lower bound), explicit rule (upper bound)."""
+    """The optimal design with n frequencies: explicit pair (lower bound), explicit rule (upper bound)."""
     a, b, n = job
     mp.dps = 40
     a, b, w = mpf(a), mpf(b), mpf(1)
-    W = equilibrium_frequencies(a, b, w, n)
+    W, q, top = optimal_design(a, b, w, n)
     e = Extremal(W, a, b)
     v = [difference_curve(mpc(0, w * mpf(10) ** (5 * (mpf(k) / 600) ** 2)), W, a, b) for k in range(601)]
     eps = max(max(abs(z.real), abs(z.imag)) for z in v) / 2     # the pair is indistinguishable on the sampled band
     g = exponent(a, b, w)
     return {"a": float(a), "b": float(b), "n": n, "eps": float(eps), "gamma": float(g), "gamma_inf": float(exponent_inf(a, w)),
             "M": float(frequencies_per_log(a, b, w)), "lower": float(e.delta0), "upper": float(e.delta(eps)),
-            "lower_over_power": float(e.delta0 / eps**g), "upper_over_power": float(e.delta(eps) / eps**g)}
+            "lower_over_power": float(e.delta0 / eps**g), "upper_over_power": float(e.delta(eps) / eps**g),
+            "q": float(q), "guarantee_over_power": float((4 + 2 * mp.sqrt(2)) * q / top / q**g), "rule_at_zero_over_power": float(top / q ** (1 - g))}
 
 
 def relaxation(job):
